@@ -1,0 +1,374 @@
+﻿@page "/Admin/Users"
+@using System.Web
+<h3>UserAdmin</h3>
+<MatThemeProvider Theme="@theme">
+<div>
+            <MatButton Outlined="true" OnClick="@OpenDialog" Disabled="@(!showView)">New</MatButton>
+            <MatButton Outlined="true" OnClick="@OpenMod" Disabled="@(!showView)">Modify</MatButton>
+            <MatButton Outlined="true" OnClick="@OpenRem" Disabled="@(!showView)">Remove</MatButton>
+        
+        
+    <MatButton Outlined="true" OnClick="DownloadExcelDocument" Icon="cloud_download">Excel</MatButton>
+
+        <MatSelect Label="Seleccione una opcion" @bind-Value="@HideLabel">
+        <MatOption TValue="bool"  Value="true">Activo</MatOption>
+        <MatOption  TValue="bool" Value="false">Inactivo</MatOption>
+        </MatSelect>
+        <MatButton OnClick="@FilteraAI" Outlined="true">Filter</MatButton>
+</div>
+
+@if (isload)
+{
+    <div>
+        <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+        <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+    </div>
+}
+else
+{
+<MatTable Items="UsersList" class="mat-elevation-z5" AllowSelection="true" UseSortHeaderRow="true"  FilterByColumnName="UserName" DebounceMilliseconds="150" SelectionChanged="SelectUser">
+    <MatTableHeader>
+        <MatSortHeaderRow SortChanged="SortData">
+            <MatSortHeader SortId="User"><span style="width:250px">UserName</span></MatSortHeader>
+            <MatSortHeader SortId="FirstName">First Name</MatSortHeader>
+            <MatSortHeader SortId="LastName">Last Name</MatSortHeader>
+            <MatSortHeader><span style="width:250px">Email</SPAN></MatSortHeader>
+            <MatSortHeader SortId="Rol">Rol</MatSortHeader>
+            <MatSortHeader SortId="Created Date">Created Date </MatSortHeader>
+            <MatSortHeader SortId="Last">Last Changed</MatSortHeader>
+            <MatSortHeader>User</MatSortHeader>
+            <MatSortHeader>Blocked</MatSortHeader>
+                @if (showView == false)
+                {
+                    <MatSortHeader>Reactivar</MatSortHeader>
+                }
+            <MatFAB Icon="@MatIconNames.Refresh" OnClick="@(async () => await LoadData())"></MatFAB>
+        </MatSortHeaderRow>
+    </MatTableHeader>
+    <MatTableRow>
+        <td>@context.UserName</td>
+        <td>@context.FirstName</td>
+        <td>@context.LastName</td>
+        <td>@context.Email</td>
+        <td>@context.Role?.RoleName</td>
+        <td>@context.CreationDate.ToString("MM/dd/yyyy HH:mm:ss")</td>
+        <td>@context.LastChanged.ToString("MM/dd/yyyy HH:mm:ss")</td>
+        <td>@context.LastModifiedByUser?.UserName</td>
+        <td>
+            <MatCheckbox Value="@context.IsBlocked" Disabled="true"></MatCheckbox>
+        </td>
+            @if (showView == false)
+                {
+                    <td>
+                        <MatButton OnClick="OpenReactivar" Raised="true" Icon="@MatIconNames.Check"></MatButton>
+                    </td>                  
+                }
+        
+        <td>
+            <MatButton Raised="true" Icon="@MatIconNames.Warning" OnClick="@OpenPass">Cambiar contraseña</MatButton>
+            <MatButton Raised="true" Icon="@MatIconNames.Lock_open" OnClick="@OpenBlock">Bloquear/Desbloquear</MatButton>
+        </td>
+    </MatTableRow>
+</MatTable>
+
+}
+</MatThemeProvider>
+<MatThemeProvider Theme="@theme">
+
+@*Agregar un nuevo usuario*@
+<MatDialog @bind-IsOpen="@dialogOpen">
+<EditForm Model="user">
+    <MatDialogTitle Style="background-color: #0288d1">Create New User</MatDialogTitle>
+    <MatDialogContent>
+        <p>
+            <MudTextField T="string" 
+                          Label="Username"
+                          @bind-Value="user.UserName"
+                          Variant="Variant.Filled" 
+                          Required="true"
+                          For="()=>user.UserName"
+                          />
+        </p>
+        <p>
+            <MudTextField T="string" 
+                          Label="First Name"
+                          @bind-Value="user.FirstName" 
+                          Variant="Variant.Filled"
+                          Required="true"
+                          For="()=>user.FirstName"
+                          />
+        </p>
+        <p>
+            <MudTextField T="string"
+                          Label="Last Name"
+                          @bind-Value="user.LastName" 
+                          Variant="Variant.Filled" 
+                          Required="true"
+                          For="()=>user.LastName"
+                          />
+        </p>
+        <p>
+            <MudTextField T="string"
+                          Label="Email" 
+                          @bind-Value="user.Email" 
+                          Variant="Variant.Filled" 
+                          Required="true" 
+                          InputType="InputType.Email"
+                          RequiredError="Email es requerido"
+                          For="()=>user.Email"
+                          />
+        </p>
+        <p>
+            <MudTextField T="string" 
+                          Label="Password" 
+                          @bind-Value="@contraseña" 
+                          Variant="Variant.Filled"
+                          Required="true" 
+                          InputType="InputType.Password"
+                          Validation="@(new Func<string, IEnumerable<string>>(PasswordStrength))"
+                          />
+        </p>
+        <p>
+        <MudTextField T="string"
+                      Label="Password" 
+                      HelperText="Repeat the password" 
+                      InputType="InputType.Password"
+                      Validation="@(new Func<string, string>(PasswordMatch))"
+                      Variant="Variant.Filled"/>
+        </p>
+        <p>
+              @if(roles != null && roles.Count > 0)
+             {
+                 <MatSelect  Label="Elija un rol" @bind-Value="@user.Roles">
+                <MatOption TValue="Guid" Value="@(Guid.Empty)">None</MatOption>
+                @foreach (var role in roles)
+                    {
+                        <MatOption TValue="Guid" Value="@role.Id">@role?.RoleName</MatOption>
+                    }
+                 </MatSelect>
+             }
+
+        </p>
+        @*<p>
+            <MatSelectValue @bind-Value="@user.Roles" Items="@roles" ValueSelector="@(i=>i.Id)">
+                <ItemTemplate>
+                    <span>@context.RoleName</span>
+                </ItemTemplate>
+            </MatSelectValue>
+        </p>*@
+        <p>
+        @*<MudSelect T="" Label="" Variant="Variant.Filled">
+            <MudSelectItem>
+                
+            </MudSelectItem>
+        </MudSelect>*@
+    </p>
+        <p>
+                @*<MatFileUpload OnChange="@FilesReady" Label="Drop a single file here or Browse"></MatFileUpload>*@
+                <InputFile id="fileInput2" OnChange="@FilesReady" hidden accept=".jpg, .jpeg, .png" />
+                <MudButton HtmlTag="label"
+                           Variant="Variant.Text"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Filled.CloudUpload"
+                           for="fileInput2">
+                    Upload your image
+                </MudButton>
+                @*<MatButton Icon="@MatIconNames.Cloud_upload" for="fileInput2">
+                    Upload your image
+                </MatButton>*@
+            </p>
+            @if (status is not null)
+            {
+                <div>@status</div>
+            }
+        <div>@Mensaje</div>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialog">Cancel</MatButton>
+        <MatButton OnClick="AddUser">Save</MatButton>
+    </MatDialogActions>
+    </EditForm>
+</MatDialog>
+
+@*Modificar usuario*@
+<MatDialog @bind-IsOpen="@dialogMod">
+    <MatDialogTitle Style="background-color: #0288d1">Modify User</MatDialogTitle>
+    <MatDialogContent>
+        <p>
+            <MudTextField T="string" 
+                          Label="Username"
+                          @bind-Value="user.UserName"
+                          Variant="Variant.Filled" 
+                          Required="true" 
+                          RequiredError="User name is required!"/>
+        </p>
+        <p>
+            <MudTextField T="string" 
+                          Label="First Name"
+                          @bind-Value="user.FirstName" 
+                          Variant="Variant.Filled"
+                          Required="true" 
+                          RequiredError="First name is required!"/>
+        </p>
+        <p>
+            <MudTextField T="string"
+                          Label="Last Name"
+                          @bind-Value="user.LastName" 
+                          Variant="Variant.Filled" 
+                          Required="true" 
+                          RequiredError="Last name is required!"/>
+        </p>
+        <p>
+            <MudTextField T="string"
+                          Label="Email" 
+                          @bind-Value="user.Email" 
+                          Variant="Variant.Filled" 
+                          Required="true" 
+                          InputType="InputType.Email"
+                          RequiredError="Email is required!"/>
+        </p>
+         <p>
+             @if(roles != null &&  roles.Count > 0)
+             {
+                 <MatSelect  Label="Elija un rol" @bind-Value="@user.Roles">
+                <MatOption TValue="Guid" Value="@(Guid.Empty)">None</MatOption>
+                @foreach (var role in roles)
+                    {
+                        <MatOption TValue="Guid" Value="@role.Id">@role?.RoleName</MatOption>
+                    }
+                 </MatSelect>
+             }            
+        </p>
+        <p>
+                @*<MatFileUpload OnChange="@FilesReady" Label="Drop a single file here or Browse"></MatFileUpload>*@
+                <InputFile id="fileInput2" OnChange="@FilesReady" hidden accept=".jpg, .jpeg, .png" />
+                <MudButton HtmlTag="label"
+                           Variant="Variant.Text"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Filled.CloudUpload"
+                           for="fileInput2">
+                    Upload your image
+                </MudButton>
+                @*<MatButton Icon="@MatIconNames.Cloud_upload" for="fileInput2">
+                    Upload your image
+                </MatButton>*@
+            </p>
+            @if (status is not null)
+            {
+                <div>@status</div>
+            }
+        @if (user is not null && !string.IsNullOrEmpty(user.PhotoURL) && string.IsNullOrEmpty(status))
+        {
+            <div>
+                @* <img src="@(DownloadURL+$"image/{HttpUtility.UrlEncode(user.PhotoURL)}")" height="75" /> *@
+            </div>
+        }
+        <div>@Mensaje</div>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseMod">Cancel</MatButton>
+        <MatButton OnClick="ModifyUser">Save</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+@*Remover usuario*@
+<MatDialog @bind-IsOpen="@dialogRem">
+    <MatDialogTitle Style="background-color: #0288d1">Remove User</MatDialogTitle>
+    <MatDialogContent>
+        <p>
+            <MudTextField T="string" 
+                          Label="Username"
+                          @bind-Value="user.UserName"
+                          Variant="Variant.Filled" 
+                          Required="true" 
+                          RequiredError="User name is required!"
+                          Disabled="true"
+                          />
+        </p>
+        <div>@Mensaje</div>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseRem">Cancel</MatButton>
+        <MatButton OnClick="Remove">Save</MatButton>
+    </MatDialogActions>
+</MatDialog>
+@*Cambio de contraseña*@
+<MatDialog @bind-IsOpen="@dialogPass">
+    <MatDialogTitle Style="background-color: #0288d1">Cambio de contraseña</MatDialogTitle>
+    <MatDialogContent>
+        <p>
+            <MudTextField T="string" 
+                          Label="Username"
+                          @bind-Value="user.UserName"
+                          Variant="Variant.Filled" 
+                          Required="true" 
+                          RequiredError="User name is required!"
+                          Disabled="true"
+                          />
+        </p>
+         <p>
+            <MudTextField T="string" 
+                          Label="Password" 
+                          @bind-Value="@NewPassword" 
+                          Variant="Variant.Filled"
+                          Required="true" 
+                          InputType="InputType.Password"
+                          Validation="@(new Func<string, IEnumerable<string>>(PasswordStrength))"
+                          />
+        </p>
+        <p>
+        <MudTextField T="string"
+                      Label="Password" 
+                      HelperText="Repeat the password" 
+                      InputType="InputType.Password"
+                      Validation="@(new Func<string, string>(PasswordMatchNew))"
+                      Variant="Variant.Filled"
+                      />
+        </p>
+        <div>@Mensaje</div>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@ClosePass">Cancel</MatButton>
+        <MatButton OnClick="UpdatePassword">Save</MatButton>
+    </MatDialogActions>
+</MatDialog>
+@*Bloquear/DesbloquearUsuario*@
+<MatDialog @bind-IsOpen="@dialogBlock">
+    <MatDialogTitle Style="background-color: #0288d1">Bloquear/Desbloquear Usuario</MatDialogTitle>
+    <MatDialogContent>
+          <p>
+            <MudTextField T="string" 
+                          Label="Username"
+                          @bind-Value="user.UserName"
+                          Variant="Variant.Filled" 
+                          Required="true" 
+                          RequiredError="User name is required!"
+                          Disabled="true"
+                          />
+        </p> 
+        <p>
+            <MatCheckbox @bind-Value="user.IsBlocked" Label="Blocked"></MatCheckbox>  
+        </p>
+        <div>@Mensaje</div>
+    </MatDialogContent>
+       <MatDialogActions>
+        <MatButton OnClick="@CloseBlock">Cancel</MatButton>
+        <MatButton OnClick="UserBlocked">Save</MatButton>
+    </MatDialogActions>
+</MatDialog>
+@*Bloquear/DesbloquearUsuario*@
+<MatDialog @bind-IsOpen="@dialogReactive">
+    <MatDialogTitle Style="background-color: #0288d1">Reactive User</MatDialogTitle>
+
+    <MatDialogContent>
+        <p>
+            <MatStringField @bind-Value="user.UserName" Label="UserName" Disabled="true"></MatStringField>
+        </p>
+        <div>@Mensaje</div>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="CloseDialogReactive">Cancel</MatButton>
+        <MatButton OnClick="ReactivarUser">Reactivar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+</MatThemeProvider>

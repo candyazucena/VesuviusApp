@@ -1,0 +1,99 @@
+﻿@using VesuviusApp.Client.Pages.Login
+@using Blazored.LocalStorage
+@inject ILocalStorageService LocalStorage
+@inject ApiSession ApiSession  
+@inject NavigationManager NavigationManager
+
+@if (string.IsNullOrWhiteSpace(UserName))
+{
+    <MudButton Link="login"
+               Color="Color.Inherit"
+               EndIcon="@Icons.Material.Filled.Login">
+        Log in
+    </MudButton>
+}
+else
+{
+    <MudButton 
+               Color="Color.Inherit"
+               EndIcon="@Icons.Material.Filled.Person">
+        @UserName
+    </MudButton>
+    <MudButton OnClick="OnLogout"
+               Color="Color.Inherit"
+               EndIcon="@Icons.Material.Filled.Logout">
+        Log out
+    </MudButton>
+}
+
+@code{
+
+    string SessionId { get; set; }
+
+    string UserName { get; set; }
+
+    [Parameter] public EventCallback OnLogout { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //SessionId = await LocalStorage.GetItemAsync<string>("sessionId");
+        //SessionId = ApiSession.SessionId;
+        var result = await ApiSession.GetUser();
+        if (result.Value is not null)
+        {
+            UserName = result.Value.UserName;
+            //UserName = result.Value.Usuario_ID;
+        }
+        await base.OnInitializedAsync();
+    }
+
+    //private async void OnClickLogOut()
+    //{
+    //    var result = await ApiSession.CloseSession();
+    //    if (result)
+    //    {
+    //        NavigationManager.NavigateTo("", true);
+    //    }
+    //}
+}
+
+@*@using Microsoft.AspNetCore.Components.Authorization
+    @using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+
+    @inject NavigationManager Navigation
+    @inject SignOutSessionStateManager SignOutManager
+
+    <AuthorizeView>
+        <Authorized>
+            <MudButton Link="authentication/profile"
+                       Color="Color.Inherit"
+                       EndIcon="@Icons.Material.Filled.Person">
+                Hello, @context.User.Identity.Name!
+            </MudButton>
+            <MudButton OnClick="BeginSignOut"
+                       Color="Color.Inherit"
+                       EndIcon="@Icons.Material.Filled.Login">
+                Log out
+            </MudButton>
+        </Authorized>
+        <NotAuthorized>
+            <MudButton Link="authentication/register"
+                       Color="Color.Inherit"
+                       EndIcon="@Icons.Material.Filled.Person">
+                Register
+            </MudButton>
+            <MudButton Link="authentication/login"
+                       Color="Color.Inherit"
+                       EndIcon="@Icons.Material.Filled.Login">
+                Log in
+            </MudButton>
+        </NotAuthorized>
+    </AuthorizeView>
+
+    @code{
+        private async Task BeginSignOut(MouseEventArgs args)
+        {
+            await SignOutManager.SetSignOutState();
+            Navigation.NavigateTo("authentication/logout");
+        }
+    }*@

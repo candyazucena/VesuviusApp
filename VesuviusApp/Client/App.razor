@@ -1,0 +1,69 @@
+@inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+@inject HttpClient HttpClient 
+<!--Bryan Inicio Identity Config-->
+@*<CascadingAuthenticationState>
+        <Router AppAssembly="@typeof(Program).Assembly" PreferExactMatches="@true">
+            <Found Context="routeData">
+                <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(CustomMudMainLayout)">
+                    <NotAuthorized>
+                        @if (!context.User.Identity.IsAuthenticated)
+                        {
+                            <RedirectToLogin />
+                        }
+                        else
+                        {
+                            <p>You are not authorized to access this resource.</p>
+                        }
+                    </NotAuthorized>
+                </AuthorizeRouteView>
+            </Found>
+            <NotFound>
+                <LayoutView Layout="@typeof(CustomMudMainLayout)">
+                    <p>Sorry, there's nothing at this address.</p>
+                </LayoutView>
+            </NotFound>
+        </Router>
+    </CascadingAuthenticationState>*@
+<!--Bryan Fin Identity Config-->
+<!---->
+<!--Bryan 03/03/2021 Inicio Config Fluxor-->
+<Fluxor.Blazor.Web.StoreInitializer />
+<!--Bryan 03/03/2021 Fin Config Fluxor-->
+<!---->
+<!--Bryan Inicio Config Sin Identity-->
+<Router AppAssembly="@typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(CustomMudMainLayout)" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="@typeof(CustomMudMainLayout)">
+            <p>Sorry, there's nothing at this address.</p>
+        </LayoutView>
+    </NotFound>
+</Router>
+<!--Bryan Fin Config Sin Identity-->
+
+@*@code{
+    RouteView routeView { get; set; }
+    string SessionId { get; set; }
+    string UserId { get; set; }
+
+    //protected override async Task OnAfterRenderAsync(bool firstRender)
+    //{
+    //    SessionId = await LocalStorage.GetItemAsync<string>("sessionId");
+    //    if (SessionId != null)
+    //    {
+    //        var session = await HttpClient.GetFromJsonAsync<Session>($"odata/session/{SessionId}");
+    //        Console.WriteLine("Entra a OnAfterRenderAsync de App.razor: "+session.Id);
+    //    }
+    //    Console.WriteLine("Entra a OnAfterRenderAsync de App.razor: ");
+    //    await base.OnAfterRenderAsync(firstRender);
+    //}
+
+    protected override async Task OnInitializedAsync()
+    {
+        var routeData = routeView?.RouteData;
+        Console.WriteLine("Entra a OnInitializedAsync de App.razor");
+        await base.OnInitializedAsync();
+    }
+}*@

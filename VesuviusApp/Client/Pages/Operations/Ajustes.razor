@@ -1,0 +1,742 @@
+﻿@page "/Operation/Ajustes"
+@using VesuviusApp.Client.Clases;
+@using System.Data.SqlClient
+@using System.Data
+@using System.Web
+
+<!--<MudCard>
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="4">
+                    <div>
+                        Producto
+                        <MudTextField Label="Numero producto" T="string" @bind-Value="producto"></MudTextField>-->
+                        @*<MudTextField Label="Tolerance" T="double?" @bind-Value="BoxOrderState.PartBoxType.Part.Tolerance"></MudTextField>*@
+                        <!--<br />
+                    </div>
+                </MudItem>
+            </MudGrid>
+        </CardHeaderContent>
+        <CardHeaderActions>-->
+            @*<MudIconButton Icon="@Icons.Material.Filled.Settings" Color="Color.Default" />*@
+        <!--</CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>-->
+        @*<MudText>This day everything happened.</MudText>*@
+        @*<MudText Typo="Typo.body2">The quick, brown fox jumps over a lazy dog.</MudText>*@
+    <!--</MudCardContent>
+    <MudCardActions>-->
+        @*<MudButton Variant="Variant.Text" Color="Color.Primary">Read More</MudButton>*@
+    <!--</MudCardActions>
+</MudCard>
+
+
+<MudCard>
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="12">
+                    <div>
+                        <MudGrid>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Lote Original
+                                    <MudTextField Label="Lote Original" T="string" @bind-Value="LoteOriginal"></MudTextField>-->
+                                    @*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+                                    <!--<br />
+                                </div>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Lote Nuevo
+                                    <MudTextField Label="Lote Nuevo" T="string" @bind-Value="LoteNuevo"></MudTextField>-->
+                                    @*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+                                    <!--<br />
+                                </div>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Cantidad-->
+                                    @*<MudField Label="RangePosition">@BoxOrderState?.RangePosition</MudField>*@
+                                    <!--<MudTextField Label="Introduce cantidad" T="int" @bind-Value="cantidad"></MudTextField>-->
+                                    @*<MudField Label="PartTotal">@BoxOrderState?.PartTotal</MudField>*@
+                                <!--</div>
+                            </MudItem>
+                        </MudGrid>
+                    </div>
+                </MudItem>
+            </MudGrid>
+        </CardHeaderContent>
+        <CardHeaderActions>-->
+            @*<MudIconButton Icon="@Icons.Material.Filled.Settings" Color="Color.Default" />*@
+        <!--</CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>-->
+        @*<MudText>This day everything happened.</MudText>*@
+        @*<MudText Typo="Typo.body2">The quick, brown fox jumps over a lazy dog.</MudText>*@
+    <!--</MudCardContent>
+    <MudCardActions>-->
+        @*<MudButton Variant="Variant.Text" Color="Color.Primary">Read More</MudButton>*@
+    <!--</MudCardActions>
+</MudCard>
+
+
+<MudCard>
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="12">
+                    <div>
+                        <MudGrid>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Lote Proveedor Original
+                                    <MudTextField Label="Lote Proveedor Original" T="string" @bind-Value="LoteProvOriginal"></MudTextField>-->
+                                    @*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+                                    <!--<br />
+                                </div>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Lote Proveedor Nuevo
+                                    <MudTextField Label="Lote Proveedor Nuevo" T="string" @bind-Value="LoteProvNuevo"></MudTextField>-->
+                                    @*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+                                    <!--<br />
+                                </div>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Cantidad-->
+                                    @*<MudField Label="RangePosition">@BoxOrderState?.RangePosition</MudField>*@
+                                    <!--<MudTextField Label="Introduce cantidad" T="int" @bind-Value="cantidad"></MudTextField>-->
+                                    @*<MudField Label="PartTotal">@BoxOrderState?.PartTotal</MudField>*@
+                                    <!--<br />
+                                    Cantidad Nueva-->
+                                    @*<MudField Label="RangePosition">@BoxOrderState?.RangePosition</MudField>*@
+                                    <!--<MudTextField Label="Cantidad Nueva" T="int" @bind-Value="cantidadNueva"></MudTextField>-->
+                                    @*<MudField Label="PartTotal">@BoxOrderState?.PartTotal</MudField>*@
+                                <!--</div>
+                            </MudItem>
+                        </MudGrid>
+                    </div>
+                </MudItem>
+            </MudGrid>
+        </CardHeaderContent>
+        <CardHeaderActions>-->
+            @*<MudIconButton Icon="@Icons.Material.Filled.Settings" Color="Color.Default" />*@
+        <!--</CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>-->
+        @*<MudText>This day everything happened.</MudText>*@
+        @*<MudText Typo="Typo.body2">The quick, brown fox jumps over a lazy dog.</MudText>*@
+    <!--</MudCardContent>
+    <MudCardActions>-->
+        @*<MudButton Variant="Variant.Text" Color="Color.Primary">Read More</MudButton>*@
+    <!--</MudCardActions>
+</MudCard>
+
+<MudCard>
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="4">
+                    <div>
+                        Orden Entrada
+                        <MudTextField Label="Ordenes de Entrada" T="string" @bind-Value="orden"></MudTextField>-->
+                        @*<MudTextField Label="Tolerance" T="double?" @bind-Value="BoxOrderState.PartBoxType.Part.Tolerance"></MudTextField>*@
+                        <!--<br />
+                        <MatButton OnClick="@DetalleOrden" Outlined="true" Disabled="@(!showView)">Detalle de Orden</MatButton>
+                    </div>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    <div>
+                        Pallet
+                        <MudTextField Label="Pallet" T="string" @bind-Value="pallet"></MudTextField>-->
+                        @*<MudTextField Label="Tolerance" T="double?" @bind-Value="BoxOrderState.PartBoxType.Part.Tolerance"></MudTextField>*@
+                        <!--<br />
+                    </div>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    <div>
+                        Ubicacion
+                        <MudTextField Label="Ubicacion" T="string" @bind-Value="ubicacion"></MudTextField>-->
+                        @*<MudTextField Label="Tolerance" T="double?" @bind-Value="BoxOrderState.PartBoxType.Part.Tolerance"></MudTextField>*@
+                        <!--<br />
+                        <MatButton OnClick="@BuscarUbicacion" Outlined="true" Disabled="@(!showView)">Busca Ubicacion</MatButton>
+                    </div>
+                </MudItem>
+            </MudGrid>
+        </CardHeaderContent>
+        <CardHeaderActions>-->
+            @*<MudIconButton Icon="@Icons.Material.Filled.Settings" Color="Color.Default" />*@
+        <!--</CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>-->
+        @*<MudText>This day everything happened.</MudText>*@
+        @*<MudText Typo="Typo.body2">The quick, brown fox jumps over a lazy dog.</MudText>*@
+    <!--</MudCardContent>
+    <MudCardActions>-->
+        @*<MudButton Variant="Variant.Text" Color="Color.Primary">Read More</MudButton>*@
+    <!--</MudCardActions>
+</MudCard>
+
+<br />
+
+<MudCard>
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="12">
+                    <div>
+                        <MudGrid>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Cliente
+                                    <MudTextField Label="Cliente" T="string" @bind-Value="cliente"></MudTextField>-->
+                                    @*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+                                    <!--<br />
+                                    <MatButton OnClick="@InvCajas" Outlined="true" Disabled="@(!showView)">Inventario de Cajas</MatButton>
+                                </div>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Cajas
+                                    <MudTextField Label="Cajas" T="string" @bind-Value="cajas"></MudTextField>-->
+                                    @*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+                                    <!--<br />
+                                </div>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    Fecha de Embarque
+                                    <MatDatePicker @bind-Value="@BeginDate" Format="MMMM dd, yyyy"> ></MatDatePicker>-->
+                                    @*<MudTextField Label="Fecha de Embarque" T="string" @bind-Value="FechaEmbarque"></MudTextField>*@
+                                    @*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+                                    <!--<br />
+                                </div>
+                            </MudItem>
+                        </MudGrid>
+                    </div>
+                </MudItem>
+            </MudGrid>
+        </CardHeaderContent>
+        <CardHeaderActions>-->
+            @*<MudIconButton Icon="@Icons.Material.Filled.Settings" Color="Color.Default" />*@
+        <!--</CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>-->
+        @*<MudText>This day everything happened.</MudText>*@
+        @*<MudText Typo="Typo.body2">The quick, brown fox jumps over a lazy dog.</MudText>*@
+    <!--</MudCardContent>
+    <MudCardActions>-->
+        @*<MudButton Variant="Variant.Text" Color="Color.Primary">Read More</MudButton>*@
+    <!--</MudCardActions>
+</MudCard>-->
+
+
+
+<!--<MudGrid>
+    <MudItem xs="12" sm="6" md="4">
+        <div>
+            Cliente
+            <MudTextField Label="Cliente" T="string" @bind-Value="cliente"></MudTextField>-->
+@*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+<!--<br />
+    </div>
+</MudItem>
+<MudItem xs="12" sm="6" md="4">
+    <div>
+        Cajas
+        <MudTextField Label="Cajas" T="string" @bind-Value="cajas"></MudTextField>-->
+@*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+<!--<br />
+    </div>
+</MudItem>
+<MudItem xs="12" sm="6" md="4">
+    <div>
+        Fecha de Embarque
+        <MudTextField Label="Fecha de Embarque" T="string" @bind-Value="FechaEmbarque"></MudTextField>-->
+@*<MudTextField Label="StandardTime" T="TimeSpan?" @bind-Value="BoxOrderState.PartBoxType.StandardTime"></MudTextField>*@
+<!--<br />
+        </div>
+    </MudItem>
+</MudGrid>-->
+
+@*<br />
+
+<div>
+    <MatButton OnClick="@Aceptar" Outlined="true" Disabled="@(!showView)">Aceptar</MatButton>
+    <MatButton OnClick="@CerrarOrden" Outlined="true" Disabled="@(!showView)">Cerrar Orden</MatButton>
+    <MatButton OnClick="@CerrarPallet" Outlined="true" Disabled="@(!showView)">Cerrar Pallet</MatButton>
+</div>*@
+
+@code {
+    //public string IDKey;
+    //public int Opcion;
+
+    //clsFormat objFormat = new clsFormat();
+
+    //int gl_Desconexion = 0;
+
+    //string LotNDNvo = "", LotProv = "", Razon = "", Referencia = "", Prod = "", LotND = "", FecExpira = "", Ubi = "";
+
+    //int Cantidad = 0;
+
+    //public void Aceptar()
+    //{
+    //    //if (DialogResult.Yes == MessageBox.Show("Confirma el Ajuste de la Caja seleccionada?",
+    //    //          "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2))
+    //    //{
+    //    if (ValidaRegistro())
+    //    {
+    //        if (ValidaEstadoCaja_SP())
+    //        {
+    //            if (AjustaCaja_SP())
+    //            {
+    //                //PreparaPantalla("Ajuste");
+    //                CargaCajaBuscada(IDKey, "NADA", "");
+    //                //sbProceso.Text = "Ajuste de Caja exitoso...";
+    //            }
+    //        }
+    //    }
+    //    //}
+    //    //else btnAceptar.Enabled = false;
+    //}
+
+    //public void Buscar()
+    //{
+    //    //    FrmConsultaCajasAjuste frmNext = new FrmConsultaCajasAjuste();
+    //    //    AbreForm((SuperForm)frmNext, "", "", "", "", "", "", "", "", "", "");
+    //    //    btnAceptar.Enabled = true;
+    //}
+
+    ////public FrmAjustes()
+    ////{
+    ////    InitializeComponent();
+    ////}
+
+    ////private void FrmAjustes_Load(object sender, EventArgs e)
+    ////{
+    ////    ReCargaSecion();
+    ////}
+
+    ////public override void PreparaPantalla(String Accion)
+    ////{
+    ////    switch (Accion)
+    ////    {
+    ////        case "Load":
+
+    ////            lblProducto.Visible = true;
+    ////            lblProd.Visible = true;
+    ////            lblLoteND.Visible = true;
+    ////            lblLotND.Visible = true;
+    ////            lblLoteNDNvo.Visible = true;
+    ////            LotNDNvo.Visible = true;
+
+    ////            lblLoteProv.Visible = true;
+    ////            lblLotProv.Visible = true;
+    ////            lblLotProvNvo.Visible = true;
+    ////            LotProv.Visible = true;
+
+
+    ////            lblCantidad.Visible = true;
+    ////            lblCant.Visible = true;
+    ////            lblCantNvo.Visible = true;
+    ////            Cantidad.Visible = true;
+
+    ////            Ubicacion.Visible = true;
+    ////            Ubi.Visible = true;
+
+    ////            FecExpira.Visible = true;
+
+    ////            lblRazon.Visible = true;
+    ////            Razon.Visible = true;
+    ////            lblReferencia.Visible = true;
+    ////            Referencia.Visible = true;
+
+    ////            btnAceptar.Visible = true;
+    ////            btnSalir.Visible = true;
+
+
+    ////            //Limpia Textos
+
+    ////            prod = "";
+    ////            lblLotND.Text = "";
+    ////            LotNDNvo = "";
+
+    ////            LotProv = "";
+    ////            lblLotProv.Text = "";
+
+    ////            lblCant.Text = "";
+    ////            Cantidad.ToString = "";
+
+    ////            Ubi = "";
+
+    ////            FecExpira = "";
+
+    ////            Razon = "Razon";
+    ////            Referencia = "Ref";
+
+    ////            //Inhabilita Controles
+    ////            btnAceptar.Enabled = false;
+
+    ////            Cantidad.Enabled = false;
+    ////            LotNDNvo.Enabled = false;
+    ////            LotProv.Enabled = false;
+    ////            FecExpira.Enabled = false;
+
+
+    ////            break;
+
+    ////        case "Ajuste":
+
+    ////            LotNDNvo = "";
+    ////            LotProv = "";
+    ////            Cantidad.ToString = "";
+
+    ////            btnAceptar.Enabled = false;
+
+    ////            break;
+
+    ////    }
+    ////}
+
+    //private bool ValidaRegistro()
+    //{
+
+    //    //if (LotNDNvo.Enabled)
+    //    //{
+    //    if (LotNDNvo.Trim().Equals(""))
+    //    {
+    //        //sbProceso.Text = "Favor de indicar el Nuevo Lote ND";
+    //        //LotNDNvo.Focus();
+    //        return false;
+    //    }
+    //    //}
+
+    //    //if (LotProv.Enabled)
+    //    //{
+    //    if (LotProv.Trim().Equals(""))
+    //    {
+    //        //sbProceso.Text = "Favor de indicar Lote de Proveedor";
+    //        //LotProv.Focus();
+    //        return false;
+    //    }
+    //    //}
+
+
+    //    //if (Cantidad.Enabled)
+    //    //{
+    //    if (!objFormat.EsNumerico(Cantidad.ToString()))
+    //    {
+    //        //sbProceso.Text = "La cantidad debe ser numerica";
+    //        //Cantidad.Focus();
+    //        return false;
+    //    }
+    //    //}
+
+
+    //    //if (Cantidad.Enabled)
+    //    //{
+    //    if (Cantidad.ToString().Equals(""))
+    //    {
+    //        //sbProceso.Text = "Favor de indicar la Cantidad";
+    //        //Cantidad.Focus();
+    //        return false;
+    //    }
+    //    //}
+
+    //    if (Razon.Trim().Equals(""))
+    //    {
+    //        //sbProceso.Text = "Favor de indicar la Razon del ajuste";
+    //        //Razon.Focus();
+    //        return false;
+    //    }
+
+    //    if (Referencia.Trim().Equals(""))
+    //    {
+    //        //sbProceso.Text = "Favor de indicar una Referencia";
+    //        //Referencia.Focus();
+    //        return false;
+    //    }
+
+    //    return true;
+    //}
+
+    //private bool ValidaEstadoCaja_SP()
+    //{
+    //    bool nResult = false;
+    //    //if (objCnx.AbreConexionSinTMF())
+    //    //{
+    //    //    if (nResult = objCnx.EjecutaConsultaSP("sp_Ajustes",
+    //    //       new String[] { "@pOpcion", "@pProducto", "@pLoteNitto", "@pLoteProv", "@pCantidad",
+    //    //                          "@pUbiOrigen", "@pRazon", "@pRef", "@pUSUARIO", "@pAlmacen", "@pFecEmbExp", "@pIDKey", "@pIdCliente"},
+    //    //                      new Object[] { 1, Prod.Trim(), LotND.Trim(), LotProv.Trim(), Convert.ToInt32(Cantidad.ToString().Equals("")?"0":Cantidad.ToString()),
+    //    //                          Ubi.Trim(), Razon, Referencia, objInicio.Usuario, objInicio.Almacen, FecExpira, IDKey, objInicio.IdCliente.Trim() }, ref gl_Desconexion))
+    //    //    {
+    //    //        while (objCnx.Rd.Read())
+    //    //        {
+    //    //            if (objCnx.getShort("ERROR_INV") < 0)
+    //    //            {
+    //    //                String strMsg = objCnx.getObject("ERROR_MESSAGE").ToString().Replace("@Brinco", "\r\n");
+    //    //                //if (DialogResult.No == MessageBox.Show(strMsg, "Warning", MessageBoxButtons.YesNo, MessageBoxIcon.Hand, MessageBoxDefaultButton.Button2))
+    //    //                //{
+    //    //                //    nResult = false;
+    //    //                //}
+    //    //            }
+    //    //            else if (objCnx.getShort("ERROR_INV") > 0)
+    //    //            {
+    //    //                //sbProceso.Text = objCnx.getObject("ERROR_MESSAGE").ToString();
+    //    //                nResult = false;
+    //    //            }
+    //    //            else
+    //    //            {
+    //    //                nResult = true;
+    //    //            }
+    //    //        }
+    //    //    }
+    //    //    else
+    //    //    {
+    //    //        //sbProceso.Text = objCnx.MsgProceso;
+    //    //    }
+    //    //    objCnx.CierraConexionSinTMF();
+    //    //}
+    //    return nResult;
+    //}
+
+    //private bool AjustaCaja_SP()
+    //{
+    //    int lcOpcion = 0;
+
+    //    //if (Cantidad.Enabled) lcOpcion = 2;
+    //    //else lcOpcion = 3;
+
+    //    bool nResult = false;
+    //    //if (objCnx.AbreConexionSinTMF())
+    //    //{
+    //    //    if (nResult = objCnx.EjecutaConsultaSP("sp_Ajustes",
+    //    //       new String[] { "@pOpcion", "@pProducto", "@pLoteNitto", "@pLoteProv", "@pCantidad", "@pUbiOrigen", "@pRazon", "@pRef", "@pUSUARIO", "@pAlmacen", "@pFecEmbExp", "@pIDKey", "@pIdCliente" },
+    //    //       new Object[] { lcOpcion, Prod.Trim(), LotNDNvo.Trim(), LotProv.Trim(), Convert.ToInt32(Cantidad.ToString().Equals("")?"0":Cantidad.ToString()),
+    //    //                          Ubi.Trim(), Razon, Referencia, objInicio.Usuario, objInicio.Almacen, FecExpira, IDKey, objInicio.IdCliente.Trim() }, ref gl_Desconexion))
+    //    //    {
+    //    //        while (objCnx.Rd.Read())
+    //    //        {
+    //    //            //sbProceso.Text = objCnx.getObject("ERROR_MESSAGE").ToString();
+    //    //            nResult = (objCnx.getShort("ERROR_NUMBER") == 0);
+
+    //    //            if (nResult)
+    //    //            {
+    //    //                IDKey = objCnx.getString("ROWID");
+    //    //            }
+
+    //    //        }
+
+    //    //    }
+    //    //    else
+    //    //    {
+    //    //        //sbProceso.Text = objCnx.MsgProceso;
+    //    //    }
+    //    //    objCnx.CierraConexionSinTMF();
+    //    //}
+    //    return nResult;
+    //}
+
+
+    //public void CargaCajaBuscada(String strRowID, String TipoAjuste, String EtiquetaFecha)
+    //{
+    //    Cantidad = 0;
+    //    LotNDNvo = "";
+    //    LotProv = "";
+
+    //    if (TipoAjuste.Equals("CANTIDAD"))
+    //    {
+    //        //Cantidad.Enabled = true;
+    //        //LotNDNvo.Enabled = false;
+    //        //LotProv.Enabled = false;
+    //        //FecExpira.Enabled = false;
+    //        //Cantidad.Focus();
+    //    }
+    //    else if (TipoAjuste.Equals("LOTE"))
+    //    {
+    //        //Cantidad.Enabled = false;
+    //        //LotNDNvo.Enabled = true;
+    //        //LotProv.Enabled = true;
+    //        //LotNDNvo.Focus();
+    //    }
+    //    else
+    //    {
+    //        //Cantidad.Enabled = false;
+    //        //LotNDNvo.Enabled = false;
+    //        //LotProv.Enabled = false;
+    //    }
+
+
+    //    IDKey = strRowID;
+    //    //if (objCnx.AbreConexionSinTMF())
+    //    //{
+    //    //    //Obtiene Inventario.
+    //    //    if (objCnx.EjecutaConsultaSP("sp_Consultas"
+    //    //        , new String[] { "@pOpcion", "@pProd", "@OC_NUM", "@pUsuario", "@pCantidad", "@pLinea", "@pUbicacion", "@pLote1", "@pLote2", "@pROW_ID", "@pTipoOrden", "@pIdCliente" }
+    //    //        , new object[] { 16, "", "", "", 0, "", "", "", "", strRowID, "", objInicio.IdCliente }, ref gl_Desconexion))
+    //    //    {
+    //    //        while (objCnx.Rd.Read())
+    //    //        {
+    //    //            Prod = objCnx.getString("PRODUCTO");
+    //    //            LotND = objCnx.getString("LOTE_ND");
+    //    //            LotProv = objCnx.getString("LOTE_PROV");
+    //    //            Ubi = objCnx.getString("UBI");
+    //    //            Cantidad = objCnx.getInt("CANTIDAD");
+
+    //    //            //txtProducto.Text = objCnx.getString("PRODUCTO");
+    //    //            //txtLoteND.Text = objCnx.getString("LOTE_ND");
+    //    //            //txtLoteProv.Text = objCnx.getString("LOTE_PROV");
+    //    //            //txtUbicacion.Text = objCnx.getString("UBI");
+    //    //            //Cantidad.ToString = Convert.ToString(objCnx.getInt("CANTIDAD"));
+    //    //        }
+    //    //    }
+    //    //    //sbProceso.Text = objCnx.MsgProceso;
+    //    //    objCnx.CierraConexionSinTMF();
+    //    //}
+    //}
+
+    ////public void Cantidad_KeyPress(object sender, KeyPressEventArgs e)
+    ////{
+    ////    if (char.IsDigit(e.KeyChar))
+    ////    {
+    ////        e.Handled = false;
+    ////    }
+    ////    else if (char.IsControl(e.KeyChar))
+    ////    {
+    ////        e.Handled = false;
+    ////    }
+    ////    else if (char.IsPunctuation(e.KeyChar))
+    ////    {
+    ////        e.Handled = false;
+    ////    }
+    ////    else
+    ////    {
+    ////        e.Handled = true;
+    ////    }
+
+    ////    if (e.KeyChar == Convert.ToChar(Keys.Enter))
+    ////    {
+    ////        if (FecExpira.Enabled) FecExpira.Focus();
+    ////        else btnAceptar.Focus();
+    ////    }
+    ////}
+
+    ////private void ObtenFecha()
+    ////{
+    ////    if (!Prod.Trim().Equals("") && !LotNDNvo.Trim().Equals(""))
+    ////    {
+    ////        CargaFechaProducto_SP();
+    ////    }
+    ////}
+
+    ////private void CargaFechaProducto_SP()
+    ////{
+
+    ////    if (objCnx.AbreConexionSinTMF())
+    ////    {
+    ////        //Obtiene Producto.
+    ////        if (objCnx.EjecutaConsultaSP("sp_Consultas"
+    ////            , new String[] { "@pOpcion", "@pProd", "@OC_NUM", "@pUsuario", "@pCantidad", "@pLinea", "@pUbicacion", "@pLote1", "@pLote2", "@pROW_ID", "@pTipoOrden", "@pIdCliente" }
+    ////            , new object[] { 24, Prod.Trim(), "", "", 0, "", "", LotNDNvo.Trim(), "", "", "", objInicio.IdCliente.Trim() }, ref gl_Desconexion))
+    ////        {
+    ////            while (objCnx.Rd.Read())
+    ////            {
+    ////                if (objCnx.getString("AT") != "-1")
+    ////                {
+    ////                    if (!objCnx.getString("FEC").Trim().Equals(""))
+    ////                    {
+    ////                        FecExpira = objCnx.getString("FEC");
+    ////                        FecExpira.Enabled = false;
+    ////                    }
+    ////                    else
+    ////                    {
+    ////                        FecExpira = "";
+    ////                        FecExpira.Enabled = true;
+    ////                    }
+    ////                }
+    ////                else
+    ////                {
+    ////                    FecExpira = "";
+    ////                    FecExpira.Enabled = true;
+    ////                }
+    ////            }
+    ////        }
+    ////        objCnx.CierraConexionSinTMF();
+    ////    }
+    ////}
+
+    ////private void LotNDNvo_TextChanged(object sender, EventArgs e)
+    ////{
+    ////    sbProceso.Text = "";
+    ////    LotProv = "";
+    ////    ObtenFecha();
+    ////    CargaLotes();
+    ////}
+
+    ////public bool CargaLotes()
+    ////{
+    ////    bool nResult = false;
+
+    ////    if (objCnx.AbreConexionSinTMF())
+    ////    {
+    ////        if (objCnx.EjecutaConsultaSP("sp_Consultas"
+    ////            , new String[] { "@pOpcion", "@pProd", "@OC_NUM", "@pUsuario", "@pCantidad", "@pLinea", "@pUbicacion", "@pLote1", "@pLote2", "@pROW_ID", "@pTipoOrden", "@pIdCliente" }
+    ////            , new object[] { 29, Prod.Trim(), "", "", 0, "", "", LotNDNvo.Trim(), "", "", "", objInicio.IdCliente.Trim() }, ref gl_Desconexion))
+    ////        {
+    ////            while (objCnx.Rd.Read())
+    ////            {
+    ////                if (objCnx.getString("LOTE2") != "") LotProv = objCnx.getString("LOTE2");
+    ////                else LotProv = "";
+    ////            }
+    ////        }
+
+    ////        sbProceso.Text = objCnx.MsgProceso;
+    ////        objCnx.CierraConexionSinTMF();
+    ////    }
+    ////    return nResult;
+    ////}
+
+    ////private void LotNDNvo_KeyPress(object sender, KeyPressEventArgs e)
+    ////{
+    ////    //if (e.KeyChar == Convert.ToChar(Keys.Enter))
+    ////    //{
+    ////    //    //if (LotNDNvo.Enabled) LotProv.Focus();
+    ////    //    //else Cantidad.Focus();
+    ////    //}
+    ////    if (e.KeyChar == Convert.ToChar(Keys.Enter)) LotProv.Focus();
+    ////}
+
+    ////private void LotProv_KeyPress(object sender, KeyPressEventArgs e)
+    ////{
+    ////    if (e.KeyChar == Convert.ToChar(Keys.Enter))
+    ////    {
+    ////        if (FecExpira.Enabled) FecExpira.Focus();
+    ////        else Razon.Focus();
+    ////    }
+    ////}
+
+    ////private void FecExpira_KeyPress(object sender, KeyPressEventArgs e)
+    ////{
+    ////    if (e.KeyChar == Convert.ToChar(Keys.Enter)) Razon.Focus();
+    ////}
+
+    ////private void Razon_KeyPress(object sender, KeyPressEventArgs e)
+    ////{
+    ////    if (e.KeyChar == Convert.ToChar(Keys.Enter)) Referencia.Focus();
+    ////}
+
+    ////private void Referencia_KeyPress(object sender, KeyPressEventArgs e)
+    ////{
+    ////    if (e.KeyChar == Convert.ToChar(Keys.Enter))
+    ////    {
+    ////        if (btnAceptar.Enabled) btnAceptar.Focus();
+    ////        else btnBuscar.Focus();
+    ////    }
+
+    ////}
+}

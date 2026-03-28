@@ -1,0 +1,134 @@
+﻿@page "/"
+@using VesuviusApp.Client.Pages.Login
+@inject ApiSession ApiSession
+@inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+@inject Blazored.LocalStorage.ISyncLocalStorageService SyncLocalStorage
+@inject HttpClient HttpClient
+@using System.Web
+
+@*<h1>Bienvenidos:@UserName</h1>*@
+
+@if (string.IsNullOrWhiteSpace(UserName))
+{
+    @*<h1>Favor de  Iniciar Sesión </h1>*@
+    <MudProgressCircular Color="Color.Default" Indeterminate="true" Size="Size.Medium" />
+    <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+}
+else
+{
+    <div style="text-align:center">
+        <h1 style="color:#0288d1">Bienvenido,@UserName!</h1>
+        <br />
+        @if (UserPhoto is not null && !string.IsNullOrEmpty(UserPhoto))
+        {
+            <div>
+                @* <img src="@(DownloadURL+$"image/{HttpUtility.UrlEncode(UserPhoto)}")" height="150" /> *@
+            </div>
+        }
+
+        <br>
+        <br>
+
+        <div style="text-align:center;">
+            <div style="flex:1;display:flex;flex-flow:row wrap;gap:1em;">
+                <div>
+                    <MudCard>
+                        <div class="light-blue-1" style="text-align:center">
+                            <MudCardHeader>
+                                <CardHeaderContent>
+                                    <MudText Typo="Typo.h3">
+                                        @CantidadLote
+                                    </MudText>
+                                </CardHeaderContent>
+                            </MudCardHeader>
+                        </div>
+                        <MudCardContent>
+                            <MudText Typo="Typo.h5">
+                                Cantidad de Lotes
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </div>
+                <div>
+                    <MudCard>
+                        <div class="light-blue-1" style="text-align:center">
+                            <MudCardHeader>
+                                <CardHeaderContent>
+                                    <MudText Typo="Typo.h3">
+                                        @CantidadBox
+                                    </MudText>
+                                </CardHeaderContent>
+                            </MudCardHeader>
+                        </div>
+                        <MudCardContent>
+                            <MudText Typo="Typo.h5">
+                                Cantidad de Cajas
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+
+@*@if (!string.IsNullOrWhiteSpace(UserName))
+    {
+        @($"UserName: {UserName}")
+    }
+    <br />
+    SessionId: @(SyncLocalStorage.GetItem<string>("sessionId"))*@
+@*<MudDragdropFile></MudDragdropFile>
+
+    <MudDragAndDropFileUpload></MudDragAndDropFileUpload>*@
+
+@code{
+    string SessionId { get; set; }
+    string UserName { get; set; }
+    string CantidadLote;
+    string CantidadBox;
+    string UserPhoto { get; set; }
+    public string DownloadURL { get; set; }
+
+    bool IsLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Console.WriteLine("Entra a Index - OnInitializedAsync");
+        DownloadURL = await GetDownloadURL();
+        SessionId = SyncLocalStorage.GetItem<string>("sessionId");
+        var result = await ApiSession.GetUser();
+        if (result.Value is not null)
+        {
+            UserName = result.Value.UserName;
+            UserPhoto = result.Value.PhotoURL;
+
+            //UserName = result.Value.Usuario_ID;
+
+            //var response1 = await HttpClient.GetStringAsync($"odata/LotOrder/$count/?$filter=LastModifiedBy Eq {result.Value.Id}");
+            //var response1 = await HttpClient.GetStringAsync($"odata/LotOrder/$count/?$filter=LastModifiedBy Eq {result.Value.RowId}");
+            //CantidadLote = response1;
+            //var response2 = await HttpClient.GetStringAsync($"odata/BoxOrder/$count/?$filter=LastModifiedBy Eq {result.Value.Id}");
+            //var response2 = await HttpClient.GetStringAsync($"odata/BoxOrder/$count/?$filter=LastModifiedBy Eq {result.Value.RowId}");
+            //CantidadBox = response2;
+        }
+        IsLoading = false;
+        await base.OnInitializedAsync();
+    }
+    private async Task<string> GetDownloadURL()
+    {
+        string url = "";
+        try
+        {
+            url = await HttpClient.GetStringAsync("api/AppSettings/UploadURL");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+        }
+        return url;
+    }
+}

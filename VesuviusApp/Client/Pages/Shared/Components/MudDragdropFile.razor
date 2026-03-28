@@ -1,0 +1,36 @@
+﻿<style>
+    .drag-drop-custom-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+    }
+
+    .drag-drop-zone {
+        position: relative;
+        cursor: pointer;
+    }
+
+        .drag-drop-zone input[type=file] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+</style>
+
+<MudButton HtmlTag="div"
+           Class="drag-drop-zone drag-drop-custom-button"
+           Variant="Variant.Filled"
+           Color="@(IsDragActive ? Color.Dark : Color.Primary)"
+           StartIcon="@Icons.Material.Filled.CloudUpload">
+    Upload Files
+    <ModifiedInputFile OnChange="@OnChange" 
+                       OnDragActive="(e) => IsDragActive = e" />
+</MudButton>
+
+@code {
+    [Parameter] public EventCallback<InputFileChangeEventArgs> OnChange { get; set; }
+    private bool IsDragActive;
+}

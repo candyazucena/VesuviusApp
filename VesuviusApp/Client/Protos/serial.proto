@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+option csharp_namespace = "VesuviusApp.Client.Grpc";
+
+import "google/protobuf/empty.proto";
+
+service GrpcSerial {
+	rpc GetStatus (google.protobuf.Empty) returns (stream SerialStatusResponse);
+	rpc Open (SerialStatusRequest) returns (SerialStatusResponse);
+	rpc Close (SerialStatusRequest) returns (SerialStatusResponse);
+	rpc Read (SerialDataRequest) returns (stream SerialDataResponse);
+	rpc Write (SerialDataRequest) returns (SerialDataResponse);
+}
+
+message SerialStatusRequest {
+	string portName = 1;
+}
+
+message SerialStatusResponse {
+	string portName = 1;
+	bool isOpen = 2;
+	string message = 3;
+}
+
+message SerialDataRequest {
+	string portName = 1;
+	string write = 2;
+}
+
+message SerialDataResponse {
+	string read = 1;
+	string message = 2;
+}

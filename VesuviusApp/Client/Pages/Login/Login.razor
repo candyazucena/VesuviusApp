@@ -1,0 +1,75 @@
+﻿@page "/Login"
+@layout Shared.LoginLayout
+
+<section class="p-3 text-center">
+    <div class="row justify-content-center">
+        <div class="col col-4">
+            <img alt="Vesuvius Corporate" class="logo-img" src="https://www.vesuvius.com/etc/designs/vesuvius/corporate/images/logo-corporate.svg" title="Vesuvius Corporate" style="width:100%;">
+        </div>
+    </div>
+    <br />
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <MudAlert Class="text-danger" Severity="Severity.Error">@ErrorMessage</MudAlert>
+    }
+    @if (!string.IsNullOrWhiteSpace(Message))
+    {
+        <MudAlert Severity="Severity.Info">@Message</MudAlert>
+    }
+    @if (!IsRequiredPasswordChange)
+    {
+        <EditForm Model="@userCredentials" OnValidSubmit="@OnConfirm">
+            <DataAnnotationsValidator />
+            <div class="form-group">
+                Usuario
+                <InputText @bind-Value="@userCredentials.UserName" class="form-control"  />
+                <ValidationMessage For="@(() => userCredentials.UserName)"></ValidationMessage>
+            </div>
+            <div class="form-group">
+                Contraseña
+                <InputText type="password" @bind-Value="@userCredentials.CurrentPassword" class="form-control" />
+                <ValidationMessage For="@(() => userCredentials.CurrentPassword)"></ValidationMessage>
+            </div>
+            @if (!IsLoading)
+            {
+                <button class="btn btn-primary">Login</button>
+            }
+        </EditForm>
+    }
+    else
+    {
+        <EditForm Model="@model" OnValidSubmit="@OnChangePassword">
+            <DataAnnotationsValidator />
+            <div class="form-group">
+                Usuario
+                <InputText @bind-Value="@userCredentials.UserName" class="form-control" readonly="readonly" />
+            </div>
+            <div class="form-group">
+                Nueva contraseña
+                <InputText @bind-Value="@model.Password" type="password" class="form-control"></InputText>
+                @*<MudTextField T="string"
+                              @bind-Value="@model.Password"
+                              Variant="Variant.Outlined"
+                              Required="true"
+                              InputType="InputType.Password"
+                              Margin="Margin.Dense"
+                              Class="form-control"
+                              Validation="@(new Func<string, IEnumerable<string>>(LoginUtils.PasswordStrength))" />*@
+                <ValidationMessage For="@(() => model.Password)"></ValidationMessage>
+            </div>
+            <div class="form-group">
+                Confirmar contraseña
+                <InputText type="password" @bind-Value="@model.ConfirmedPassword" class="form-control" />
+                <ValidationMessage For="@(() => model.ConfirmedPassword)"></ValidationMessage>
+            </div>
+            @if (!IsLoading)
+            {
+                <button class="btn btn-primary">Login</button>
+            }
+        </EditForm>
+    }
+    @if (IsLoading)
+    {
+        <MudProgressCircular Indeterminate="true"></MudProgressCircular>
+    }
+</section>

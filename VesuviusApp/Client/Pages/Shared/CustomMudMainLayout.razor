@@ -1,0 +1,478 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager NavMan
+@inject ApiSession ApiSession
+@inject HttpClient HttpClient
+@inject IJSRuntime js
+@using Blazored.LocalStorage
+@inject ILocalStorageService LocalStorage
+
+@*@using VesuviusApp.Client.Grpc;*@
+@using VesuviusApp.Client.Services;
+@using System.Web;
+@using System.Text.Json;
+@using System.Text.Json.Serialization;
+
+<MudThemeProvider Theme="currentTheme" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="25">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+        <MudText Typo="Typo.h5">VesuviusApp</MudText>
+        <MudAppBarSpacer />
+        <MudTooltip Text="Toggle theme">
+            <MudIconButton Icon="@Icons.Material.Filled.Brightness4" Color="Color.Inherit" OnClick="@((e) => ThemeToggle())" />
+        </MudTooltip>
+        <MudLoginDisplay OnLogout="Logout" />
+    </MudAppBar>
+    <MudDrawer @bind-Open="@_drawerOpen" Elevation="25" Class="mudblazor-appbar-band">
+        <MudDrawerHeader>
+            @*<CustomMudLogo />*@
+            <img alt="Vesuvius Corporate" class="logo-img" src="https://www.vesuvius.com/etc/designs/vesuvius/corporate/images/logo-corporate.svg" title="Vesuvius Corporate" style="width:100%;">
+        </MudDrawerHeader>
+        <CustomMudNavMenu />
+    </MudDrawer>
+    <MudMainContent Class="mudblazor-main-content" Style="display:flex;flex-flow:column nowrap;height:100vh;">
+        <div style="flex:1 0 auto;padding:1em;">
+            @if (IsLoading)
+            {
+                <MudProgressCircular Color="Color.Default" Indeterminate="true" Size="Size.Medium" />
+                <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+            }
+            else
+            {
+                @if (!string.IsNullOrWhiteSpace(message))
+                {
+                    <MudAlert Severity="Severity.Error"><span id="GlobalMessage">@message</span></MudAlert>
+                }
+                @Body
+            }
+        </div>
+        <div style="flex:0 1 auto;">
+            <CustomMudFooter />
+        </div>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    bool IsLoading = true;
+    string message = "";
+
+
+    bool _drawerOpen = true;
+    MudTheme currentTheme = new MudTheme();
+    MudTheme lightTheme = new MudTheme()
+    {
+        Palette = new Palette()
+        {
+            Black = "#272c34",
+            Primary = "#004ea8",
+            AppbarBackground = "#004ea8",
+        }
+    };
+    MudTheme darkTheme = new MudTheme()
+    {
+        Palette = new Palette()
+        {
+            Black = "#27272f",
+            Background = "#32333d",
+            BackgroundGrey = "#27272f",
+            Surface = "#373740",
+            DrawerBackground = "#27272f",
+            DrawerText = "rgba(255,255,255,0.50)",
+            AppbarBackground = "#27272f",
+            AppbarText = "rgba(255,255,255,0.70)",
+            TextPrimary = "rgba(255,255,255,0.70)",
+            TextSecondary = "rgba(255,255,255,0.50)",
+            ActionDefault = "#adadb1",
+            ActionDisabled = "rgba(255,255,255,0.26)",
+            ActionDisabledBackground = "rgba(255,255,255,0.12)",
+            DrawerIcon = "rgba(255,255,255,0.50)"
+        }
+    };
+
+    void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    protected override void OnInitialized()
+    {
+        currentTheme = lightTheme;
+    }
+
+    void ThemeToggle()
+    {
+        currentTheme = (currentTheme == lightTheme) ? darkTheme : lightTheme;
+        //if (currentTheme == lightTheme)
+        //{
+        //    currentTheme = darkTheme;
+        //}
+        //else
+        //{
+        //    currentTheme = lightTheme;
+        //}
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Console.WriteLine("Entra a OnInitializedAsync MainLayout");
+
+        ApiSession.SessionResult<Users> result = await ApiSession.GetUser();
+        Console.WriteLine("Usuario: " + result.Value);
+        if (result is not null && result.Value is null)
+        {
+            NavMan.NavigateTo("login");
+            return;
+        }
+        IsLoading = false;
+        Console.WriteLine("time inactive: ");
+        ////Console.WriteLine("Inicia invoke timer");
+        await js.InvokeVoidAsync("timerInactive", DotNetObjectReference.Create(this));
+        ////Console.WriteLine("Finaliza invoke timer");
+        //await base.OnInitializedAsync();
+    }
+
+    [JSInvokable]
+    public async Task Logout()
+    {
+        message = "Cerrando sesión";
+        StateHasChanged();
+        var result = await ApiSession.GetUser();
+        if (result.Value is not null)
+        {
+            var userId = result.Value.Id;
+            if (NavMan.ToBaseRelativePath(NavMan.Uri) == "Operation/Repack")
+            {
+                Console.WriteLine("Página actual es repack");
+                //var lotOrder = await GetLotOrderData();
+                //if (lotOrder == null) return;
+                //if (await PrintReportLotDiffLabel(lotOrder, userId))
+                //{
+                //    CloseLotOrder(lotOrder, userId);
+                //}
+            }
+            Console.WriteLine("Inicia CloseSession");
+            var isSessionClosed = await ApiSession.CloseSession();
+            if (isSessionClosed)
+            {
+                NavMan.NavigateTo("login", false);
+            }
+        }
+    }
+
+    //public async Task<LotOrder> GetLotOrderData()
+    //{
+    //    Guid lotOrderId = await LocalStorage.GetItemAsync<Guid>("LotOrderId");
+
+    //    if (lotOrderId.Equals(Guid.Empty)) return null;
+
+    //    LotOrder lotOrder = await GetLotOrderSaved();
+
+    //    Part part = await GetPartSaved(lotOrder.PartBoxType.Part.Id);
+
+    //    lotOrder.PartBoxType.Part = part;
+
+    //    return lotOrder;
+    //}
+
+    //public async Task<bool> PrintReportLotDiffLabel(LotOrder lotOrder, Guid UserId)
+    //{
+    //    int PartTotalInLot = await LocalStorage.GetItemAsync<int>("PartTotalInLot");
+    //    if (PartTotalInLot.Equals(Guid.Empty)) return false;
+
+    //    int PartCountInLot = await HttpClient.GetFromJsonAsync<int>($"odata/BoxOrder/GetPartCountInLot/{lotOrder.Id}");
+
+    //    //var diffCount = PartCountInLot - PartTotalInLot;
+    //    var diffCount = PartTotalInLot - PartCountInLot;
+
+    //    var labelIndex = 2;
+
+    //    var labelMatrix = new LabelMatrix()
+    //        {
+    //            Serial = lotOrder?.PartBoxType.Part?.Number.ToString(),
+    //            Order = lotOrder?.Id.ToString(),
+    //            LotNumber = lotOrder.LotNumber?.ToString(),
+    //            PartCount = diffCount.ToString(),
+    //            Qr = "",
+
+    //            //PartCount = PartCountInLot.ToString(),
+    //            //Qr = diffCount.ToString("+#;-#;0"), //DIFERENCIA
+    //            StationId = (await GetStation()).Id,
+    //            CreationDate = DateTime.Now,
+    //            LastModifiedBy = UserId
+    //        };
+
+    //    try
+    //    {
+    //        var response = await HttpClient.PostAsJsonAsync<LabelMatrix>($"api/LabelMatrix/", labelMatrix);
+    //        if (response.IsSuccessStatusCode)
+    //        {
+    //            Console.WriteLine($"Success: {response.Headers.Location}");
+    //        }
+    //        else
+    //        {
+    //            Console.WriteLine($"Error: {response.StatusCode}. Please try again.");
+    //        }
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        Console.WriteLine("ERROR API");
+    //        Console.WriteLine(ex.Message);
+    //        return false;
+    //    }
+    //    var ApiLabelMatrixURL = await GetApiLabelMatrixURL();
+    //    var request = new LabelMatrixRequest()
+    //        {
+    //            LabelIndex = labelIndex
+    //        };
+    //    ApiLabelMatrix apiLabelMatrix = new ApiLabelMatrix(ApiLabelMatrixURL);
+    //    return (await apiLabelMatrix.CreateLabel_LotDiff());
+    //}
+
+    //public async Task<LotOrder> GetLotOrderSaved()
+    //{
+    //    Guid LotOrderId = await LocalStorage.GetItemAsync<Guid>("LotOrderId");
+    //    ODataApiResponse<LotOrder> response;
+    //    try
+    //    {
+    //        response = await HttpClient.GetFromJsonAsync<ODataApiResponse<LotOrder>>($"odata/LotOrder?$expand=PartBoxType($expand=Part,BoxType),Station,LastModifiedByUser($select=UserName)&$filter=EndDate eq null and Id eq {LotOrderId}&$orderby=BeginDate desc");
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        return null;
+    //    }
+    //    return response.Value.FirstOrDefault();
+    //}
+
+    //public async Task<Part> GetPartSaved(Guid PartId)
+    //{
+    //    var response = await HttpClient.GetFromJsonAsync<ODataApiResponse<Part>>($"odata/Part?$expand=ColorLabel&$filter=Id eq {PartId}");
+    //    return response.Value.FirstOrDefault();
+    //}
+
+    public async Task<Station> GetStation()
+    {
+        var stationName = await HttpClient.GetStringAsync("api/AppSettings/StationName");
+        var result = await HttpClient.GetFromJsonAsync<ODataApiResponse<Station>>($"odata/Station/?$filter=Name eq '{stationName}'");
+        Station station = result.Value.First();
+        return station;
+    }
+
+    //private async Task<Users> GetUser()
+    //{
+    //    Users user = null;
+    //    try
+    //    {
+    //        var result = await ApiSession.GetUser();
+    //        if (result.Value is not null)
+    //        {
+    //            user = result.Value;
+    //        }
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        Console.WriteLine(ex.ToString());
+    //    }
+    //    return user;
+    //}
+
+    public async Task<string> GetApiLabelMatrixURL()
+    {
+        string url = "";
+        try
+        {
+            url = await HttpClient.GetStringAsync($"api/AppSettings/{HttpUtility.UrlEncode("ApiLabelMatrixURL")}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+        }
+        return url;
+    }
+
+    //public async Task<BoxOrder> GetLastBoxOrderFromLotOrder(Guid LotOrderId)
+    //{
+    //    //Guid BoxOrderId = await GetItemIdSaved("BoxOrder");
+    //    if (LotOrderId.Equals(Guid.Empty)) return null;
+    //    //if (BoxOrderId.IsNull() || BoxOrderId.Equals(Guid.Empty)) return new List<BoxOrder>();
+    //    var response = await HttpClient.GetFromJsonAsync<ODataApiResponse<BoxOrder>>($"odata/BoxOrder?$expand=Box&$filter=LotOrderId eq {LotOrderId}&$orderby=BeginDate desc&$top=1");
+    //    return response.Value.FirstOrDefault();
+    //}
+
+    //private async void CloseLotOrder(LotOrder lotOrder, Guid UserId)
+    //{
+    //    if (lotOrder != null)
+    //    {
+    //        JsonSerializerOptions jsonSerializerOptions = new()
+    //        {
+    //            PropertyNamingPolicy = null,
+    //            IgnoreReadOnlyProperties = true,
+    //            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault
+    //        };
+    //        var request = new LotOrder()
+    //        {
+    //            Id = lotOrder.Id,
+    //            BeginDate = lotOrder.BeginDate,
+    //            IsComplete = false,
+    //            EndDate = DateTime.Now,
+    //            LotNumber = lotOrder.LotNumber,
+    //            PartBoxTypeId = lotOrder.PartBoxType.Id,
+    //            BoxOrder = null,
+    //            LastChanged = DateTime.Now,
+    //            LastModifiedBy = UserId
+    //        };
+    //        try
+    //        {
+    //            //Cerrar caja actual
+    //            CloseBoxOrder(lotOrder, UserId);
+    //            var response = await HttpClient.PatchAsJsonAsync<LotOrder>($"odata/lotOrder/{request.Id}", request, jsonSerializerOptions);
+    //            response.EnsureSuccessStatusCode();
+    //            await LocalStorage.RemoveItemAsync("LotOrderId");
+    //            await LocalStorage.RemoveItemAsync("PartTotalInLot");
+    //            StateHasChanged();
+    //        }
+    //        catch (Exception e)
+    //        {
+    //            Console.WriteLine(e.Message);
+    //        }
+    //    }
+    //}
+
+    //private async void CloseBoxOrder(LotOrder lotOrder, Guid UserId)
+    //{
+    //    JsonSerializerOptions jsonSerializerOptions = new()
+    //    {
+    //        PropertyNamingPolicy = null,
+    //        IgnoreReadOnlyProperties = true,
+    //        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault
+    //    };
+    //    var lastBoxOrder = await GetLastBoxOrderFromLotOrder(lotOrder.Id);
+    //    //Comprobar que haya boxOrden ya dado de alta y comprobar que aun esté abierto (no tenga hora de cierre)
+    //    if (lastBoxOrder != null && lastBoxOrder.EndDate == null)
+    //    {
+    //        var boxOrder = new BoxOrder()
+    //        {
+    //            Id = lastBoxOrder.Id,
+    //            EndDate = DateTime.Now,
+    //            PartCount = 0,
+    //            LastChanged = DateTime.Now,
+    //            LastModifiedBy = UserId
+    //        };
+    //        var result = await HttpClient.PatchAsJsonAsync($"odata/boxOrder/{boxOrder.Id}", boxOrder, jsonSerializerOptions);
+    //        result.EnsureSuccessStatusCode();
+    //    }
+    //}
+
+    ICollection<string> screenNamesList = new List<string>();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        //if (firstRender)
+        //{
+        //    //PageType = (this.Body.Target as RouteView)?.RouteData.PageType;
+
+        //    //Console.WriteLine("Type is null " + PageType == null);
+
+        //    if (NavMan.ToBaseRelativePath(NavMan.Uri).Equals("")) return; //if current page is Index no need to check for permissions
+
+        //    var user = await ApiSession.GetUser();
+        //    if (user.Value is not null)
+        //    {
+        //        var response = await HttpClient.GetFromJsonAsync<ODataApiResponse<ScreenRoles>>($"odata/ScreenRoles/?$expand=Screen($select=ScreenName,Module)&$filter=RolesId Eq {user.Value.Roles}");
+        //        foreach (ScreenRoles sr in response.Value.ToList())
+        //        {
+        //            screenNamesList.Add(sr.Screen.ScreenName);
+        //        }
+        //    }
+        //    Console.WriteLine("URL pagina actual" + NavMan.ToBaseRelativePath(NavMan.Uri));
+        //    //Console.WriteLine("Pagina actual es igual a '': " + NavMan.ToBaseRelativePath(NavMan.Uri).Equals(""));
+        //    if (!screenNamesList.Exists(screenName => screenName.Contains(NavMan.ToBaseRelativePath(NavMan.Uri))))
+        //    {
+
+        //        message = "No tiene acceso a " + NavMan.ToBaseRelativePath(NavMan.Uri);
+        //        NavMan.NavigateTo("");
+        //    }
+        //    else
+        //    {
+        //        message = "";
+        //    }
+        //}
+        if (firstRender)
+        {
+            var user = await ApiSession.GetUser();
+            if (user.Value is null)
+            {
+                //NavMan.NavigateTo("login", true); //if there is not user, redirect to login page
+                return;
+            }
+            if (user.Value is not null)
+            {
+                if (NavMan.ToBaseRelativePath(NavMan.Uri).Equals("")) return; //if current page is Index no need to check for permissions
+
+                var response = await HttpClient.GetFromJsonAsync<ODataApiResponse<ScreenRoles>>($"odata/ScreenRoles/?$expand=Screen($select=ScreenName,Module)&$filter=RolesId Eq {user.Value.Roles}");
+                screenNamesList.Clear();
+                foreach (ScreenRoles sr in response.Value.ToList())
+                {
+                    screenNamesList.Add(sr.Screen.ScreenName);
+                }
+                Console.WriteLine("URL pagina actual" + NavMan.ToBaseRelativePath(NavMan.Uri));
+                //Console.WriteLine("Pagina actual es igual a '': " + NavMan.ToBaseRelativePath(NavMan.Uri).Equals(""));
+                if (!screenNamesList.Exists(screenName => screenName.Contains(NavMan.ToBaseRelativePath(NavMan.Uri))))
+                {
+                    message = "No tiene acceso a " + NavMan.ToBaseRelativePath(NavMan.Uri);
+                    NavMan.NavigateTo("");
+                }
+                else
+                {
+                    message = "";
+                }
+            }
+        }
+        else
+        {
+            var user = await ApiSession.GetUser();
+            if (user.Value is null)
+            {
+                NavMan.NavigateTo("login"); //if there is not user, redirect to login page
+                return;
+            }
+            if (user.Value is not null)
+            {
+                if (NavMan.ToBaseRelativePath(NavMan.Uri).Equals("")) return; //if current page is Index no need to check for permissions
+
+                var response = await HttpClient.GetFromJsonAsync<ODataApiResponse<ScreenRoles>>($"odata/ScreenRoles/?$expand=Screen($select=ScreenName,Module)&$filter=RolesId Eq {user.Value.Roles}");
+                screenNamesList.Clear();
+                foreach (ScreenRoles sr in response.Value.ToList())
+                {
+                    screenNamesList.Add(sr.Screen.ScreenName);
+                }
+                Console.WriteLine("URL pagina actual" + NavMan.ToBaseRelativePath(NavMan.Uri));
+                //Console.WriteLine("Pagina actual es igual a '': " + NavMan.ToBaseRelativePath(NavMan.Uri).Equals(""));
+                if (!screenNamesList.Exists(screenName => screenName.Contains(NavMan.ToBaseRelativePath(NavMan.Uri))))
+                {
+                    message = "No tiene acceso a " + NavMan.ToBaseRelativePath(NavMan.Uri);
+                    NavMan.NavigateTo("");
+                }
+                else
+                {
+                    message = "";
+                }
+            }
+        }
+
+    }
+
+
+    public Type PageType { get; set; }
+
+    //protected override void OnParametersSet()
+    //{
+
+    //    PageType = (this.Body.Target as RouteView)?.RouteData.PageType;
+
+    //    Console.WriteLine("This is your type (current type)" + PageType);
+    //}
+
+}

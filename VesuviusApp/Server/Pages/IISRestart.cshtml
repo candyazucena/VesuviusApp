@@ -1,0 +1,18 @@
+﻿@page
+@model VesuviusApp.Server.Pages.IISRestartModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@using MudBlazor;
+
+<h4>The time is @DateTime.Now</h4>
+
+@Model.Message
+@if (!Model.IsLoading)
+{
+    <form asp-page-handler="button" method="post">
+        <button class="btn btn-default">Button</button>
+    </form>
+}
+else
+{
+    <h4>Reiniciando..</h4>
+}

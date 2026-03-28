@@ -1,0 +1,28 @@
+﻿@*https://github.com/dotnet/aspnetcore/issues/18460*@
+@*https://github.com/dotnet/aspnetcore/blob/c925f99cddac0df90ed0bc4a07ecda6b054a0b02/src/Components/Web/src/Forms/InputFile.cs*@
+
+<InputFile OnChange="@OnChange"
+           @ondragenter="OnDragEnter"
+           @ondragleave="OnDragLeave"
+           @ondrop="OnDrop"
+           multiple />
+
+@code {
+    [Parameter] public EventCallback<InputFileChangeEventArgs> OnChange { get; set; }
+    [Parameter] public EventCallback<bool> OnDragActive { get; set; }
+
+    public void OnDragEnter(DragEventArgs args)
+    {
+        OnDragActive.InvokeAsync(true);
+    }
+
+    public void OnDragLeave(DragEventArgs args)
+    {
+        OnDragActive.InvokeAsync(false);
+    }
+
+    public void OnDrop(DragEventArgs args)
+    {
+        OnDragActive.InvokeAsync(false);
+    }
+}

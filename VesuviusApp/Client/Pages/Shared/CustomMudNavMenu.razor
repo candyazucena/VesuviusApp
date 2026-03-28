@@ -1,0 +1,108 @@
+﻿@inject HttpClient HttpClient
+@inject ApiSession ApiSession
+
+@if (lista2 is not null && lista2.Count > 0)
+{
+    <MudNavMenu Class="mudblazor-navmenu">
+        @if (lista2.Contains("Operaciones"))
+        {
+        <MudNavGroup Title="Operaciones" Icon="@Icons.Material.Filled.DataUsage" Expanded="false" ExpandIcon="@Icons.Material.Filled.ExpandMore">
+            @if (lista2.Contains("Operation/EntradaMaterialesPT"))
+            {
+        <MudNavLink Href="Operation/EntradaMaterialesPT">EntradaMaterialesPT</MudNavLink>}
+            @if (lista2.Contains("Operation/PutAwait"))
+            {
+        <MudNavLink Href="Operation/PutAwait">ReporteDeOlasPutAwait</MudNavLink>}
+            @if (lista2.Contains("Operation/Pickeo"))
+            {
+        <MudNavLink Href="Operation/Pickeo">Pickeo</MudNavLink>}
+            @if (lista2.Contains("Operation/Embarques"))
+            {
+        <MudNavLink Href="Operation/Embarques">Embarques</MudNavLink>}
+            @if (lista2.Contains("Operation/EjecutaCC"))
+            {
+        <MudNavLink Href="Operation/EjecutaCC">Ejecuta Conteos Ciclicos</MudNavLink>}
+        </MudNavGroup>
+        }
+
+            @if (lista2.Contains("Catalogos"))
+            {
+        <MudNavGroup Title="Catálogos" Icon="@Icons.Material.Filled.DataUsage" Expanded="false" ExpandIcon="@Icons.Material.Filled.ExpandMore">
+            @if (lista2.Contains("Catalog/Part"))
+            {
+        <MudNavLink Href="Catalog/Part">Part</MudNavLink>}
+
+            @if (lista2.Contains("Catalog/Box"))
+            {
+        <MudNavLink Href="Catalog/Box">Box</MudNavLink>}
+
+            @if (lista2.Contains("Catalog/BoxType"))
+            {
+        <MudNavLink Href="Catalog/BoxType">Box type</MudNavLink>}
+            @if (lista2.Contains("Catalog/ColorLabel"))
+            {
+        <MudNavLink Href="Catalog/ColorLabel">ColorLabel</MudNavLink>}
+            @if (lista2.Contains("Catalog/Station"))
+            {
+        <MudNavLink Href="Catalog/Station">Station</MudNavLink> } @*<MudNavLink Href="Catalog/PartBoxType">Part box type</MudNavLink>*@
+        </MudNavGroup>}
+            @if (lista2.Contains("Reportes"))
+            {
+        <MudNavGroup Title="Reportes" Icon="@Icons.Material.Filled.DataUsage" Expanded="false" ExpandIcon="@Icons.Material.Filled.ExpandMore">
+            @if (lista2.Contains("Report/BoxOrder"))
+            {
+        <MudNavLink Href="Report/BoxOrder">BoxOrder</MudNavLink>}
+            @if (lista2.Contains("Report/LotOrder"))
+            {
+        <MudNavLink Href="Report/LotOrder">LotOrder</MudNavLink>}
+        </MudNavGroup>}
+            @if (lista2.Contains("Usuarios"))
+            {
+        <MudNavGroup Title="Administración" Icon="@Icons.Material.Filled.AdminPanelSettings" Expanded="false" ExpandIcon="@Icons.Material.Filled.ExpandMore">
+            @if (lista2.Contains("Admin/Users"))
+            {
+        <MudNavLink Href="Admin/Users">Usuarios</MudNavLink>}
+            @if (lista2.Contains("Admin/Roles"))
+            {
+        <MudNavLink Href="Admin/Roles">Roles</MudNavLink>}
+        </MudNavGroup>}
+
+</MudNavMenu>
+
+}
+
+@code
+{
+
+    ICollection<Screen> lista = new List<Screen>();
+    ICollection<string> lista2 = new List<string>();
+
+    //public int CantidadLote { get; set; }
+    protected override async Task OnParametersSetAsync()
+    {
+        Console.WriteLine("Entra a OnInitialized NavMenu");
+
+
+        var user = await ApiSession.GetUser();
+        if (user.Value is not null)
+        {
+          var response = await HttpClient.GetFromJsonAsync<ODataApiResponse<ScreenRoles>>($"odata/ScreenRoles/?$expand=Screen($select=ScreenName,Module)&$filter=RolesId Eq {user.Value.Roles}");
+            //var response = await HttpClient.GetFromJsonAsync<ODataApiResponse<ScreenRoles>>($"odata/ScreenRoles/?$expand=Screen($select=ScreenName,Module)&$filter=RolesId Eq {user.Value.Rol}");
+            foreach (ScreenRoles sr in response.Value.ToList())
+            {
+                lista2.Add(sr.Screen.ScreenName);
+                lista2.Add(sr.Screen.Module);
+                //Console.WriteLine(sr.Screen.ScreenName);
+                //Console.WriteLine(sr.Screen.Module);
+
+                //Console.WriteLine(lista2.Count());
+
+            }
+
+            Console.WriteLine(user.Value.UserName);
+        }
+        //base.OnInitialized();
+    }
+
+
+}

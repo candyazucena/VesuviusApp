@@ -1,0 +1,168 @@
+﻿@using VesuviusApp.Shared.Models;
+@inject HttpClient HttpClient
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpen">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">@Title</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        <h5>@Message Tabla</h5>
+        @if (orden.Equals(""))
+        {
+            <MudCard>
+                <MudCardHeader>
+                    <CardHeaderContent>
+                        <MudGrid>
+                            <MudItem xs="12" sm="6" md="4">
+                                <div>
+                                    @if (IsLoading)
+                                    {
+                                        <div>
+                                            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                                            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div>
+                                            <MatTable Items="DetalleList" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="SelectionChangedEvent" UseSortHeaderRow="true">
+                                                <MatTableHeader>
+                                                    <MatSortHeaderRow SortChanged="@SortData">
+                                                        <MatSortHeader SortId="Id"><span style="width:150px">RowId</span></MatSortHeader>
+                                                        <MatSortHeader SortId="OC_Num"><span style="width:150px">Num Orden</span></MatSortHeader>
+                                                        <MatSortHeader SortId="Linea_Num">Línea</MatSortHeader>
+                                                        <MatSortHeader SortId="Producto">Producto</MatSortHeader>
+                                                        <MatSortHeader>Descripción</MatSortHeader>
+                                                        <MatSortHeader>Extendido</MatSortHeader>
+                                                        <MatSortHeader>Qty_Orden</MatSortHeader>
+                                                        <MatSortHeader>Qty_Recibida</MatSortHeader>
+                                                        <MatSortHeader>Cajas</MatSortHeader>
+                                                        <MatSortHeader>Estado</MatSortHeader>
+                                                        <MatSortHeader>Comentarios</MatSortHeader>
+                                                        <MatSortHeader>Fecha_Creacion</MatSortHeader>
+                                                        <MatSortHeader>Fecha_Modificacion</MatSortHeader>
+                                                    </MatSortHeaderRow>
+                                                </MatTableHeader>
+                                                <MatTableRow>
+                                                    <td>@context.RowId</td>
+                                                    <td>@context.OC_Num</td>
+                                                    <td>@context.Linea_Num</td>
+                                                    <td>@context.Producto</td>
+                                                    <td>@context.Descripcion</td>
+                                                    <td>@context.Extendido</td>
+                                                    <td>@context.Qty_Orden</td>
+                                                    <td>@context.Qty_Recibida</td>
+                                                    <td>@context.Cajas</td>
+                                                    <td>@context.Estado</td>
+                                                    <td>@context.Comentarios</td>
+                                                    <td>@(context.Fecha_Creacion.ToString("MM/dd/yyyy HH:mm:ss"))</td>
+                                                    <td>@(context.Fecha_Modificacion.ToString("MM/dd/yyyy HH:mm:ss"))</td>
+                                                </MatTableRow>
+                                            </MatTable>
+
+                                        </div>
+                                    }
+                                </div>
+                            </MudItem>
+                        </MudGrid>
+                    </CardHeaderContent>
+                </MudCardHeader>
+            </MudCard>
+        }
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@OnYesClick">Escanear otra caja</MatButton>
+        <MatButton OnClick="@OnNoClick">Volver a pesar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+
+@code {
+    bool dialogIsOpen = false;
+    //pagina de ayuda https://mudblazor.com/components/dialog#api
+
+    public List<OC_Detalle> DetalleList = new List<OC_Detalle>();
+    public bool IsLoading { get; set; }
+    OC_Detalle detalles = new();
+    private string _currentSelectedTask;
+
+
+    [Parameter] public string orden { get; set; }
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string Message { get; set; }
+    [Parameter] public EventCallback OnYesClick { get; set; }
+    [Parameter] public EventCallback OnNoClick { get; set; }
+
+    public void OpenDialog()
+    {
+        dialogIsOpen = true;
+    }
+
+    public void CloseDialog()
+    {
+        dialogIsOpen = false;
+    }
+
+    public void SetMessage(string message)
+    {
+        Message = message;
+    }
+
+    public void SelectionChangedEvent(object row)
+    {
+        if (row == null)
+        {
+            _currentSelectedTask = "";
+        }
+        else
+        {
+            _currentSelectedTask = $"{((OC_Detalle)row).RowId}";
+        }
+
+        this.StateHasChanged();
+    }
+
+    void SortData(MatSortChangedEvent sort)
+    {
+        DetalleList = DetalleList.ToList();
+        if (!(sort == null || sort.Direction == MatSortDirection.None || string.IsNullOrEmpty(sort.SortId)))
+        {
+            Comparison<VesuviusApp.Shared.Models.OC_Detalle>
+                comparison = null;
+            switch (sort.SortId)
+            {
+                case "Id":
+                    comparison = (s1, s2) => s1.RowId.CompareTo(s2.RowId);
+                    break;
+                case "OC_Num":
+                    comparison = (s1, s2) => s1.OC_Num.CompareTo(s2.OC_Num);
+                    break;
+                case "Linea_Num":
+                    comparison = (s1, s2) => s1.Linea_Num.CompareTo(s2.Linea_Num);
+                    break;
+                case "Producto":
+                    comparison = (s1, s2) => s1.Producto.CompareTo(s2.Producto);
+                    break;
+            }
+            if (comparison != null)
+            {
+                if (sort.Direction == MatSortDirection.Desc)
+                {
+                    DetalleList.Sort((s1, s2) => -1 * comparison(s1, s2));
+                }
+                else
+                {
+                    DetalleList.Sort(comparison);
+                }
+            }
+        }
+    }
+
+    public void OnAcceptClick()
+    {
+        OnYesClick.InvokeAsync(true);
+    }
+
+    public void OnDeniedClick()
+    {
+        OnNoClick.InvokeAsync(true);
+    }
+}

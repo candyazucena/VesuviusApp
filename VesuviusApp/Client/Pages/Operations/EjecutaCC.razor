@@ -1,0 +1,781 @@
+﻿@page "/Operation/EjecutaCC"
+@using VesuviusApp.Client.Clases
+@using VesuviusApp.Shared.Models;
+@if (string.IsNullOrEmpty(codigoConteo))
+{
+    <MudGrid>
+        <MudItem xs="12" sm="12" md="12">
+            <div>
+                @if (IsLoading)
+                {
+                    <div>
+                        <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                        <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                    </div>
+                }
+                else
+                {
+                    <div>
+                        <MatTable Items="ConteoList" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="ConteosSelectionChangedEvent" UseSortHeaderRow="true" Striped="true">
+                            <MatTableHeader>
+                                <MatSortHeaderRow SortChanged="@SortDataCC">
+                                    <MatSortHeader SortId="CodigoConteo">Código</MatSortHeader>
+                                    @*<MatSortHeader style="width:25%;">Tipo</MatSortHeader>*@
+                                    <MatSortHeader SortId="Estado">Estado</MatSortHeader>
+                                    <MatSortHeader SortId="Creacion" style="width:35%;">Fecha Creación</MatSortHeader>
+                                    <MatSortHeader SortId="Modificación" style="width:35%;">Fecha Modificación</MatSortHeader>
+                                </MatSortHeaderRow>
+                            </MatTableHeader>
+                            <MatTableRow>
+                                <td>@context.CodigoConteo</td>
+                                @*<td>@context.TipoCC</td>*@
+                                <td>@context.EstadoId</td>
+                                <td>@context.FechaDeCreacion.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                <td>@context.FechaDeModificacion.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            </MatTableRow>
+                        </MatTable>
+                    </div>
+                }
+            </div>
+        </MudItem>
+    </MudGrid>
+}
+@* <MudCard>
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudGrid>
+                    <MudItem xs="12" sm="12" md="12">
+                        <div>
+                            <MudTextField Label="#Tarea" T="string" @bind-Value="tarea"> </MudTextField>
+
+                            <MatButton OnClick="@(async () => await ConsultaDetalleOnClick())" Outlined="true" Disabled="@(!showView)">Buscar</MatButton>
+
+                            @if (IsLoading)
+                            {
+                                <div>
+                                    <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                                    <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                                </div>
+                            }
+                        </div>
+                    </MudItem>
+                </MudGrid>
+            </CardHeaderContent>
+        </MudCardHeader>
+    </MudCard> *@
+@if (!string.IsNullOrEmpty(codigoConteo))
+{
+    <MudGrid>
+        <MudItem xs="12" sm="12" md="12">
+            <div>
+                @if (IsLoading)
+                {
+                    <div>
+                        <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                        <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                    </div>
+                }
+                else
+                {
+                    <div>
+                        <MatTable Items="DetalleList" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="SelectionChangedEvent" UseSortHeaderRow="true" PageSize="10">
+                            <MatTableHeader>
+                                <MatSortHeaderRow SortChanged="@SortDataDetOrd">
+                                    <MatSortHeader SortId="Estado">Estado</MatSortHeader>
+                                    <MatSortHeader>Ubicación</MatSortHeader>
+                                    <MatSortHeader SortId="Producto">Producto</MatSortHeader>
+                                    <MatSortHeader>Lote</MatSortHeader>
+                                    <MatSortHeader>Cantidad</MatSortHeader>
+                                </MatSortHeaderRow>
+                            </MatTableHeader>
+                            <MatTableRow>
+                                <MudTd Style="@GetRowClass(context)">@context.Estado</MudTd>
+                                <MudTd Style="@GetRowClass(context)">@context.Ubicacion</MudTd>
+                                <MudTd Style="@GetRowClass(context)">@context.Producto</MudTd>
+                                <MudTd Style="@GetRowClass(context)">@context.Lote</MudTd>
+                                <MudTd Style="@GetRowClass(context)">@context.Cantidad</MudTd>
+                            </MatTableRow>
+                        </MatTable>
+
+                    </div>
+                }
+            </div>
+        </MudItem>
+    </MudGrid>
+}
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpen">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Detalles Tarea</MatDialogTitle>
+    <MatDialogContent Class="py-2 text-center">
+        @if (!glPaqueteID.Equals(""))
+        {
+            <MudGrid>
+                <MudItem xs="12" sm="12" md="12">
+                    <div>
+                        @if (IsLoading)
+                        {
+                            <div>
+                                <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                                <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                            </div>
+                        }
+                        else
+                        {
+                            <MudItem xs="12" sm="12" md="12">
+                                <div>
+                                    <MudTextField Label="Producto" T="string" @bind-Value="glProductoBase" Disabled=true></MudTextField>
+                                </div>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="12" md="12">
+                                <div>
+                                    <MudTextField Label="Ubicacion" T="string" @bind-Value="glUbicacionBase" Disabled=true></MudTextField>
+                                </div>
+                            </MudItem>
+                            <MudItem xs="12" sm="12" md="12">
+                                <div>
+                                    <MudTextField Label="Lote" T="string" @bind-Value="glLoteBase" Disabled=true></MudTextField>
+                                </div>
+                            </MudItem>
+                            <MudItem xs="12" sm="12" md="12">
+                                <div>
+                                    <MudTextField @ref="CantidadText" Label="Cantidad" T="int" @bind-Value="Cantidad" Disabled="@glEstado"></MudTextField>
+                                </div>
+                            </MudItem>
+                        }
+                    </div>
+                </MudItem>
+            </MudGrid>
+        }
+    </MatDialogContent>
+    <MatDialogActions>
+        @*<MatButton OnClick="@OnYesClick">Seleccionar</MatButton>*@
+        <MatButton Outlined="true" OnClick="@Contar" Disabled="@glEstado">Contar</MatButton>
+        <MatButton Outlined="true" OnClick="@CerrarTareaConteo" Disabled="@glEstado">Cierre de Tarea de Conteo</MatButton>
+        <MatButton Outlined="true" OnClick="@CloseDialog">Cancelar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@insertaConteoDialogIsOpen">
+    <MatDialogTitle Style="background-color: #d12202; color:white">ERROR</MatDialogTitle>
+    @if (IsLoading)
+    {
+        <div>
+            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+        </div>
+    }
+    else
+    {
+        <MudCard>
+            @foreach (var error in ConteoError)
+            {
+                <div class="p-2">
+                    @error.ERROR_MESSAGE
+                </div>
+            }
+        </MudCard>
+    }
+    <MatDialogActions>
+        <MatButton OnClick="@CloseErrorDialog">Cerrar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+@code {
+    // public int glIdConteo;
+    // public int glIdTipo;
+    // public String glNombreConteo;
+    // public String glIdTipoDesc;
+    // public int glCantidad;
+    // public String glUbicacionBase;
+    // public String glProductoBase;
+    // public String glLoteBase;
+    // public int glPaqueteID;
+    // public int glCantidadPaquete;
+
+    // clsFormat objFormat = new clsFormat();
+    // clsConexion objCnx = new clsConexion();
+    // clsInicio objInicio = new clsInicio();
+
+    // int gl_Desconexion = 0;
+
+    // int Cantidad =0;
+    // string Ubic = "", Prod="", LoteND ="";
+    // //public FrmEjecutaCC()
+    // //{
+    // //    InitializeComponent();
+    // //}
+
+
+    // //private void btnSalir_Click(object sender, EventArgs e)
+    // //{
+    // //    this.Close();
+    // //}
+
+    // //public void Cantidad_KeyPress(object sender, KeyPressEventArgs e)
+    // //{
+    // //    if (char.IsDigit(e.KeyChar))
+    // //    {
+    // //        e.Handled = false;
+    // //    }
+    // //    else if (char.IsControl(e.KeyChar))
+    // //    {
+    // //        e.Handled = false;
+    // //    }
+    // //    else if (char.IsPunctuation(e.KeyChar))
+    // //    {
+    // //        e.Handled = false;
+    // //    }
+    // //    else
+    // //    {
+    // //        e.Handled = true;
+    // //    }
+
+    // //    if (e.KeyChar == Convert.ToChar(Keys.Enter)) btnContar.Focus();
+
+    // //}
+
+
+    // //private void txtProd_KeyPress(object sender, KeyPressEventArgs e)
+    // //{
+    // //    if (e.KeyChar == Convert.ToChar(Keys.Enter)) txtUbic.Focus();
+    // //}
+
+    // //private void txtUbic_KeyPress(object sender, KeyPressEventArgs e)
+    // //{
+    // //    if (e.KeyChar == Convert.ToChar(Keys.Enter)) LoteND.Focus();
+    // //}
+
+    // //private void LoteND_KeyPress(object sender, KeyPressEventArgs e)
+    // //{
+    // //    if (e.KeyChar == Convert.ToChar(Keys.Enter)) Cantidad.Focus();
+    // //}
+
+    // //private void txtLoteProv_KeyPress(object sender, KeyPressEventArgs e)
+    // //{
+    // //    if (e.KeyChar == Convert.ToChar(Keys.Enter)) Cantidad.Focus();
+    // //}
+
+    // //private void txtContado_KeyPress(object sender, KeyPressEventArgs e)
+    // //{
+    // //    if (e.KeyChar == Convert.ToChar(Keys.Enter)) btnContar.Focus();
+    // //}
+
+    // //private void btnAceptar_KeyPress(object sender, KeyPressEventArgs e)
+    // //{
+    // //    if (e.KeyChar == Convert.ToChar(Keys.Enter)) btnSalir.Focus();
+    // //}
+
+    // private void Aceptar()
+    // {
+    //     //string lcProducto = "";
+    //     //string lcLote = "";
+    //     //string lcUbicacion = "";
+    //     //int lcCantidad = 0;
+
+    //     if (ValidacionInternaContar())
+    //     {
+    //         if (ValidacionExternaContar())
+    //         {
+    //             bool PrimerRegistro = false;
+
+    //             if (glCantidadPaquete.Equals(0))
+    //             {
+    //                 if (CuentaRegistro())
+    //                 {
+    //                     PrimerRegistro = true;
+    //                     //sbProceso.Text = "Conteo Exitoso...";
+    //                 }
+    //             }
+
+    //             if (!glCantidadPaquete.Equals(objFormat.EsNumerico(Cantidad.ToString())) && !PrimerRegistro)
+    //             {
+    //                 if (ActualizaPaquete()) { //sbProceso.Text = "Actualización de Conteo Exitoso...";
+    //                 }
+    //             }
+    //         }
+
+    //         //PreparaPantalla("Contado");
+    //     }
+    // }
+
+
+    // private bool ValidacionInternaContar()
+    // {
+    //     bool nResult = true;
+
+    //     if (Ubic.Trim().Equals(""))
+    //     {
+    //         //sbProceso.Text = "Favor de indicar la Ubicacion de la Caja";
+    //         //Ubic.Focus();
+    //         return false;
+    //     }
+
+    //     if (Prod.Trim().Equals(""))
+    //     {
+    //         //sbProceso.Text = "Favor de indicar el Producto de la Caja";
+    //         //Prod.Focus();
+    //         return false;
+    //     }
+
+    //     if (LoteND.Trim().Equals(""))
+    //     {
+    //         //sbProceso.Text = "Favor de indicar el Lote de la Caja";
+    //         //LoteND.Focus();
+    //         return false;
+    //     }
+
+    //     if (Cantidad.ToString().Equals(""))
+    //     {
+    //         //sbProceso.Text = "Favor de indicar el cantidad de la Caja";
+    //         //Cantidad.Focus();
+    //         return false;
+    //     }
+
+    //     if (!objFormat.EsNumerico(Cantidad.ToString()))
+    //     {
+    //         //sbProceso.Text = "La cantidad de piezas de la caja no es numerica";
+    //         //Cantidad.Focus();
+    //         return false;
+    //     }
+
+    //     if (Convert.ToInt32(Cantidad.ToString()) <= 0)
+    //     {
+    //         //sbProceso.Text = "Favor de indicar un # mayor a Cero de Cantidad de Piezas";
+    //         //Cantidad.Focus();
+    //         return false;
+    //     }
+
+    //     return nResult;
+    // }
+
+    // private bool ValidacionExternaContar()
+    // {
+    //     bool nResult = false;
+    //     if (objCnx.AbreConexionSinTMF())
+    //     {
+    //         if (objCnx.EjecutaConsultaSP("sp_ApliConteoCiclico"
+    //             , new String[] { "@pOpcion", "@pConteoID", "@pUsuarioID"
+    //                                , "@pProducto", "@pLote", "@pLote1", "@pUbicacion"
+    //                                , "@pCantidad", "@pTipoId"
+    //                                , "@pProductoBase", "@pLoteBase", "@pUbicacionBase" , "@pIdCliente" }
+    //             , new object[] { 4, glIdConteo, objInicio.Usuario
+    //                                , Prod, LoteND, "", Ubic
+    //                                , int.Parse(Cantidad.ToString()) , glIdTipo
+    //                                , glProductoBase, glLoteBase, glUbicacionBase, objInicio.IdCliente.Trim()}, ref gl_Desconexion))
+    //         {
+    //             while (objCnx.Rd.Read())
+    //             {
+    //                 short nError_Inv = objCnx.getShort("ERROR_NUMBER");
+    //                 if (nError_Inv < 0)
+    //                 {
+    //                     String strMsg = objCnx.getString("ERROR_MESSAGE");
+    //                     //nResult = (DialogResult.Yes == MessageBox.Show(strMsg.Trim(), "Advertencia", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2));
+
+    //                 }
+    //                 else if (nError_Inv > 0)
+    //                 {
+    //                     // sbProceso.Text = objCnx.getObject("ERROR_MESSAGE").ToString();
+    //                     nResult = false;
+    //                 }
+    //                 else
+    //                 {
+    //                     nResult = true;
+    //                 }
+    //             }
+    //             objCnx.CierraConsulta();
+
+    //         }
+    //         else
+    //         {
+    //             //sbProceso.Text = objCnx.MsgProceso;
+    //         }
+    //         objCnx.CierraConexionSinTMF();
+    //     }
+
+    //     return nResult;
+    // }
+
+    // private bool CuentaRegistro()
+    // {
+    //     bool nResult = false;
+    //     if (objCnx.AbreConexionSinTMF())
+    //     {
+    //         if (objCnx.EjecutaConsultaSP("sp_ApliConteoCiclico"
+    //             , new String[] { "@pOpcion", "@pConteoID", "@pUsuarioID"
+    //                                , "@pProducto", "@pLote", "@pLote1", "@pUbicacion"
+    //                                , "@pCantidad", "@pTipoId"
+    //                                , "@pProductoBase", "@pLoteBase", "@pUbicacionBase", "@pIdCliente"  }
+    //             , new object[] { 5, glIdConteo, objInicio.Usuario
+    //                                , Prod, LoteND, "", Ubic
+    //                                , int.Parse(Cantidad.ToString()) , glIdTipo
+    //                                , glProductoBase, glLoteBase, glUbicacionBase, objInicio.IdCliente.Trim()}, ref gl_Desconexion))
+    //         {
+    //             while (objCnx.Rd.Read())
+    //             {
+    //                 if (objCnx.getShort("ERROR_NUMBER") != 0)
+    //                 {
+    //                     //sbProceso.Text = objCnx.getObject("ERROR_MESSAGE").ToString();
+    //                     nResult = false;
+    //                 }
+    //                 else
+    //                 {
+    //                     //sbProceso.Text = "";
+    //                     nResult = true;
+    //                 }
+    //             }
+    //             objCnx.CierraConsulta();
+    //         }
+    //         else
+    //         {
+    //             //sbProceso.Text = objCnx.MsgProceso;
+    //         }
+    //         objCnx.CierraConexionSinTMF();
+    //     }
+    //     return nResult;
+    // }
+
+    // private bool ActualizaPaquete()
+    // {
+    //     bool nResult = false;
+    //     if (objCnx.AbreConexionSinTMF())
+    //     {
+    //         if (objCnx.EjecutaConsultaSP("sp_ApliConteoCiclico"
+    //             , new String[] { "@pOpcion", "@pConteoID", "@pUsuarioID", "@pProducto", "@pLote", "@pLote1", "@pUbicacion"
+    //                                , "@pCantidad", "@pTipoId", "@pProductoBase", "@pLoteBase", "@pUbicacionBase" , "@pIdCliente" }
+    //             , new object[] { 14, glPaqueteID, objInicio.Usuario
+    //                                , "", "", "", ""
+    //                                , Cantidad, 0
+    //                                , "", "", "", objInicio.IdCliente.Trim()}, ref gl_Desconexion))
+    //         {
+    //             while (objCnx.Rd.Read())
+    //             {
+    //                 if (objCnx.getShort("ERROR_NUMBER") != 0)
+    //                 {
+    //                     //sbProceso.Text = objCnx.getObject("ERROR_MESSAGE").ToString();
+    //                     nResult = false;
+    //                 }
+    //                 else
+    //                 {
+    //                     //sbProceso.Text = "";
+    //                     nResult = true;
+    //                 }
+    //             }
+    //             objCnx.CierraConsulta();
+    //         }
+    //         else
+    //         {
+    //             //sbProceso.Text = objCnx.MsgProceso;
+    //         }
+    //         objCnx.CierraConexionSinTMF();
+    //     }
+    //     return nResult;
+    // }
+
+    // public void ObtieneCantidadPaquete()
+    // {
+    //     if (objCnx.AbreConexionSinTMF())
+    //     {
+    //         if (objCnx.EjecutaConsultaSP("sp_ApliConteoCiclico"
+    //             , new String[] { "@pOpcion", "@pConteoID", "@pUsuarioID", "@pProducto", "@pLote", "@pLote1", "@pUbicacion"
+    //                                , "@pCantidad", "@pTipoId", "@pProductoBase", "@pLoteBase", "@pUbicacionBase", "@pIdCliente"  }
+    //             , new object[] { 13, glIdConteo, objInicio.Usuario
+    //                                , "", "", "", ""
+    //                                , 0, glIdTipo
+    //                                , glProductoBase, glLoteBase, glUbicacionBase, objInicio.IdCliente.Trim()}, ref gl_Desconexion))
+    //         {
+    //             while (objCnx.Rd.Read())
+    //             {
+    //                 glPaqueteID = objCnx.getInt("PaqueteID");
+    //                 glCantidadPaquete = objCnx.getInt("CantidadFisica");
+    //                 //sbProceso.Text = "";
+    //             }
+    //         }
+    //         //sbProceso.Text = objCnx.MsgProceso;
+    //         objCnx.CierraConexionSinTMF();
+    //     }
+
+    // }
+
+    // //private void FrmEjecutaCC_Load(object sender, EventArgs e)
+    // //{
+    // //    ReCargaSecion();
+    // //}
+
+    // //public override void CargaValoresIniciales()
+    // //{
+    // //    ObtieneCantidadPaquete();
+    // //    CargaListas();
+    // //}
+
+
+
+    // //public bool ObtenDatosUPL(ref string strProducto, ref string strLote, ref string strUbicacion)
+    // //{
+    // //    strProducto = "";
+    // //    strLote = "";
+    // //    strUbicacion = "";
+
+    // //    bool ExisteRegistro = false;
+
+    // //    if (objCnx.AbreConexionSinTMF())
+    // //    {
+    // //        if (objCnx.EjecutaConsultaSP("sp_ApliConteoCiclico"
+    // //            , new String[] { "@pOpcion", "@pConteoID", "@pUsuarioID"
+    // //                           , "@pProducto", "@pLote", "@pLote1", "@pUbicacion"
+    // //                           , "@pCantidad", "@pTipoId"
+    // //                           , "@pProductoBase", "@pLoteBase", "@pUbicacionBase" }
+    // //            , new object[] { 11, glIdConteo, objInicio.Usuario
+    // //                           , "", "", "", ""
+    // //                           , 0, glIdTipo
+    // //                           , "", "", ""}))
+    // //        {
+    // //            while (objCnx.Rd.Read())
+    // //            {
+    // //                switch (glIdTipo)
+    // //                {
+    // //                    case 1:
+    // //                        strUbicacion = objCnx.getString("Ubicacion");
+    // //                        strProducto = objCnx.getString("Producto");
+    // //                        ExisteRegistro = true;
+    // //                        break;
+    // //                    case 2:
+    // //                        strUbicacion = objCnx.getString("Ubicacion");
+    // //                        strLote = objCnx.getString("Lote");
+    // //                        ExisteRegistro = true;
+    // //                        break;
+    // //                    case 3:
+    // //                        strUbicacion = objCnx.getString("Ubicacion");
+    // //                        strProducto = objCnx.getString("Producto");
+    // //                        strLote = objCnx.getString("Lote");
+    // //                        ExisteRegistro = true;
+    // //                        break;
+    // //                    case 4:
+    // //                        strUbicacion = objCnx.getString("Ubicacion");
+    // //                        ExisteRegistro = true;
+    // //                        break;
+    // //                    case 5:
+    // //                        strUbicacion = objCnx.getString("Ubicacion");
+    // //                        strProducto = objCnx.getString("Producto");
+    // //                        ExisteRegistro = true;
+    // //                        break;
+    // //                }
+
+
+    // //            }
+    // //        }
+    // //        sbProceso.Text = objCnx.MsgProceso;
+    // //        objCnx.CierraConexionSinTMF();
+
+    // //    }
+    // //    return ExisteRegistro;
+    // //}
+
+
+    // public void ObtenDatosCantidad(ref int inCantidad, string strProducto, string strLote, string strUbicacion)
+    // {
+    //     if (objCnx.AbreConexionSinTMF())
+    //     {
+    //         if (objCnx.EjecutaConsultaSP("sp_ApliConteoCiclico"
+    //             , new String[] { "@pOpcion", "@pConteoID", "@pUsuarioID"
+    //                                , "@pProducto", "@pLote", "@pLote1", "@pUbicacion"
+    //                                , "@pCantidad", "@pTipoId"
+    //                                , "@pProductoBase", "@pLoteBase", "@pUbicacionBase" , "@pIdCliente" }
+    //             , new object[] { 12, glIdConteo, objInicio.Usuario
+    //                                , "", "", "", ""
+    //                                , 0, glIdTipo
+    //                                , strProducto, strLote, strUbicacion, objInicio.IdCliente.Trim()}, ref gl_Desconexion))
+    //         {
+    //             while (objCnx.Rd.Read())
+    //             {   //Cantidad del Registro del Detalle del Conteo
+    //                 inCantidad = objCnx.getInt("Cantidad");
+    //             }
+    //         }
+    //         //sbProceso.Text = objCnx.MsgProceso;
+    //         objCnx.CierraConexionSinTMF();
+    //     }
+    // }
+
+
+    // //public override void PreparaPantalla(String Accion)
+    // //{
+    // //    switch (Accion)
+    // //    {
+    // //        case "Load":
+
+    // //            //Limpia Controles.
+
+    // //            //lvListAtt.Items.Clear();
+    // //            Prod = "";
+    // //            LoteND = "";
+    // //            Ubic = "";
+    // //            Cantidad = 0;
+
+    // //            break;
+    // //        case "Contado":
+
+    // //            //Limpia Controles
+
+    // //            Prod = "";
+    // //            LoteND = "";
+    // //            Ubic = "";
+    // //            Cantidad = 0;
+
+    // //            //btnGuardar.Focus();
+    // //            break;
+    // //    }
+    // //}
+
+
+    // private void CargaListas()
+    // {
+    //     //lvListAtt.Items.Clear();
+
+    //     Agrega_Atributos("NOMBRE", glNombreConteo);
+    //     Agrega_Atributos("TIPO CONTEO", glIdTipoDesc);
+
+    //     Agrega_Atributos("UBICACION", glUbicacionBase);
+    //     Agrega_Atributos("PRODUCTO", glProductoBase);
+    //     Agrega_Atributos("LOTE", glLoteBase);
+
+    //     Ubic = glUbicacionBase;
+    //     Prod = glProductoBase;
+    //     LoteND = glLoteBase;
+
+    //     if (!glCantidadPaquete.Equals(0)) Cantidad = glCantidadPaquete;
+    //     else Cantidad = 0;
+    // }
+
+    // private void Agrega_Atributos(String strAtt, String strValor)
+    // {
+    //     //ListViewItem oItem;
+    //     //oItem = null;
+    //     //oItem = new ListViewItem();
+    //     //oItem.Text = strAtt;
+    //     //oItem.ImageIndex = 0;
+    //     //oItem = lvListAtt.Items.Add(oItem);
+    //     //oItem.SubItems.Add(strValor);
+
+    // }
+
+    // private void Guardar()
+    // {
+    //     if (ValidacionExternaCierraCC())
+    //     {
+    //         if (CierraCC())
+    //         {
+    //             //                sbProceso.Text = "Cierre de Línea de Conteo Exitoso...";
+    //         }
+    //     }
+    // }
+
+    // private bool ValidacionExternaCierraCC()
+    // {
+    //     bool nResult = false;
+    //     if (objCnx.AbreConexionSinTMF())
+    //     {
+    //         if (objCnx.EjecutaConsultaSP("sp_ApliConteoCiclico"
+    //             , new String[] { "@pOpcion", "@pConteoID", "@pUsuarioID"
+    //                                , "@pProducto", "@pLote", "@pLote1", "@pUbicacion"
+    //                                , "@pCantidad", "@pTipoId"
+    //                                , "@pProductoBase", "@pLoteBase", "@pUbicacionBase", "@pIdCliente"  }
+    //             , new object[] { 6, glIdConteo, objInicio.Usuario
+    //                                , "", "", "", ""
+    //                                , 0 , glIdTipo
+    //                                , glProductoBase, glLoteBase, glUbicacionBase,objInicio.IdCliente.Trim()}, ref gl_Desconexion))
+    //         {
+    //             while (objCnx.Rd.Read())
+    //             {
+    //                 short nError_Inv = objCnx.getShort("ERROR_NUMBER");
+    //                 if (nError_Inv < 0)
+    //                 {
+    //                     String strMsg = objCnx.getString("ERROR_MESSAGE");
+    //                     //nResult = (DialogResult.Yes == MessageBox.Show(strMsg.Trim(), "Advertencia", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2));
+
+    //                 }
+    //                 else if (nError_Inv > 0)
+    //                 {
+    //                     //sbProceso.Text = objCnx.getObject("ERROR_MESSAGE").ToString();
+    //                     nResult = false;
+    //                 }
+    //                 else
+    //                 {
+    //                     nResult = true;
+    //                 }
+    //             }
+    //             objCnx.CierraConsulta();
+
+    //         }
+    //         else
+    //         {
+    //             //sbProceso.Text = objCnx.MsgProceso;
+    //         }
+    //         objCnx.CierraConexionSinTMF();
+    //     }
+
+    //     return nResult;
+    // }
+
+    // private bool CierraCC()
+    // {
+    //     bool nResult = false;
+    //     if (objCnx.AbreConexionSinTMF())
+    //     {
+    //         if (objCnx.EjecutaConsultaSP("sp_ApliConteoCiclico"
+    //             , new String[] { "@pOpcion", "@pConteoID", "@pUsuarioID"
+    //                                , "@pProducto", "@pLote", "@pLote1", "@pUbicacion"
+    //                                , "@pCantidad", "@pTipoId"
+    //                                , "@pProductoBase", "@pLoteBase", "@pUbicacionBase", "@pIdCliente"  }
+    //             , new object[] { 7, glIdConteo, objInicio.Usuario
+    //                                , "", "", "", ""
+    //                                , 0 , glIdTipo
+    //                                , glProductoBase, glLoteBase, glUbicacionBase, objInicio.IdCliente.Trim()}, ref gl_Desconexion))
+    //         {
+    //             while (objCnx.Rd.Read())
+    //             {
+    //                 if (objCnx.getShort("ERROR_NUMBER") != 0)
+    //                 {
+    //                     //sbProceso.Text = objCnx.getObject("ERROR_MESSAGE").ToString();
+    //                     nResult = false;
+    //                 }
+    //                 else
+    //                 {
+    //                     nResult = true;
+    //                     //sbProceso.Text = "";
+    //                 }
+    //             }
+    //             objCnx.CierraConsulta();
+    //         }
+    //         else
+    //         {
+    //             //sbProceso.Text = objCnx.MsgProceso;
+    //         }
+    //         objCnx.CierraConexionSinTMF();
+    //     }
+    //     return nResult;
+    // }
+
+    // //private void pbInventario_Click(object sender, EventArgs e)
+    // //{
+    // //    sbProceso.Text = "";
+    // //    FrmDetalleConteo FDC = new FrmDetalleConteo();
+    // //    AbreForm(FDC, glIdConteo.ToString(), glIdTipo.ToString(), glLoteBase, glProductoBase, glUbicacionBase, "", "", "", "", "");
+    // //}
+
+
+    // public void CargaPaquete(string valuePaquete)
+    // {
+    //     String[] arrStr = valuePaquete.ToString().Split('@');
+
+    //     glPaqueteID = int.Parse(arrStr[0]);
+    //     Prod = arrStr[1];
+    //     LoteND = arrStr[2];
+    //     Ubic = arrStr[3];
+    //     Cantidad = int.Parse(arrStr[4]);
+    //     glCantidadPaquete = int.Parse(arrStr[4]);
+    // }
+
+    // //private void FrmEjecutaCC_Closing(object sender, CancelEventArgs e)
+    // //{
+    // //    CierraForm(false);
+    // //}
+}

@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+option csharp_namespace = "VesuviusApp.Client.Grpc";
+
+import "google/protobuf/empty.proto";
+
+service GrpcLabelMatrix {
+	rpc Open (google.protobuf.Empty) returns (LabelMatrixResponse);
+	rpc Close (google.protobuf.Empty) returns (LabelMatrixResponse);
+	rpc Print (LabelMatrixRequest) returns (LabelMatrixResponse);
+	rpc Command(LabelMatrixNewRequest) returns (LabelMatrixResponse);
+}
+
+message LabelMatrixResponse {
+	bool isSuccess = 1;
+	string message = 2;
+}
+
+message LabelMatrixRequest {
+	int32 labelIndex = 1;
+}
+
+message LabelMatrixNewRequest {
+	repeated LabelMatrixCommandLine commandLine = 1;
+}
+
+message LabelMatrixCommandLine {
+	LabelMatrixCommand command = 1;
+	string argument = 2;
+}
+
+enum LabelMatrixCommand {
+	OPEN = 0;
+	CLOSE = 1;
+	FILE_NAME = 2;
+	REANALYZE_DB = 3;
+}
+
+message Order {
+    message Attributes {
+        map<string, string> values = 1;
+    }
+    repeated Attributes attributes = 1;
+}

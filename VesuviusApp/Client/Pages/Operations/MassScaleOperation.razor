@@ -1,0 +1,17 @@
+﻿@page "/Operation/MassScale"
+
+<MudTextField Label="Read" T="decimal?" ValueChanged="OnRead"></MudTextField>
+<MudTextField Label="Tare" T="decimal?" ValueChanged="OnTare"></MudTextField>
+
+<MudField Label="Gross">@MassScaleState?.Gross</MudField>
+<MudField Label="Tare">@MassScaleState?.Tare</MudField>
+<MudField Label="Net">@MassScaleState?.Net</MudField>
+<MudField Label="ReadFactor">@MassScaleState?.ReadFactor</MudField>
+
+@code{
+    public MassScaleState MassScaleState { get; set; } = new MassScaleState();
+    public void OnRead(decimal? read) =>
+        MassScaleState = MassScaleState with { Read = read, };
+    public void OnTare(decimal? tare) =>
+        MassScaleState = MassScaleState with { Tare = tare, };
+}

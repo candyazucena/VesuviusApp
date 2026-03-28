@@ -1,0 +1,115 @@
+﻿@page "/Operation/PutAwait"
+@using System.Web
+
+<div class="d-flex">
+    <MatSelect Label="Selecciona una Orden de Entrada" Value="orden" ValueChanged="@(async (string orden) => await ConsultaDetallePAOnClick(orden))">
+        @foreach (var OrdenPend in DetOC_CabList)
+        {
+            <MatOption TValue="string" Value="@OrdenPend.OC_Num">@OrdenPend.OC_Num</MatOption>
+        }
+    </MatSelect>
+
+    @if (IsLoading)
+    {
+        <div>
+            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+        </div>
+    }
+    <MatButton Outlined="true" OnClick="DownloadExcelDocument" Icon="cloud_download">Excel</MatButton>
+</div>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpen">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Líneas de PutAwait</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @if (!orden.Equals(""))
+        {
+            <MudGrid>
+                <MudItem xs="12" sm="12" md="12">
+                    <div>
+                        @if (IsLoading)
+                        {
+                            <div>
+                                <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                                <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                            </div>
+                        }
+                        @*else
+                            {
+                                <div>
+                                    <MatTable Items="PutAwaitListList" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="SelectionChangedEvent" UseSortHeaderRow="true">
+                                        <MatTableHeader>
+                                            <MatSortHeaderRow SortChanged="@SortDataDetOrd">
+                                                <MatSortHeader>Ola</MatSortHeader>
+                                                <MatSortHeader SortId="Linea_Num">Línea</MatSortHeader>
+                                                <MatSortHeader>Ubicacion Actual</MatSortHeader>
+                                                <MatSortHeader>Ubicacion Sugerida</MatSortHeader>
+                                                <MatSortHeader SortId="Producto">Producto</MatSortHeader>
+                                                <MatSortHeader>Sup Lot</MatSortHeader>
+                                                <MatSortHeader>Lot Serial</MatSortHeader>
+                                                <MatSortHeader>Cantidad</MatSortHeader>
+                                                <MatSortHeader>Usuario</MatSortHeader>
+                                                <MatSortHeader>Estado</MatSortHeader>
+                                                <MatSortHeader>Fecha Creacion</MatSortHeader>
+                                            </MatSortHeaderRow>
+                                        </MatTableHeader>
+                                        <MatTableRow>
+                                            <td>@context.Ola_Num</td>
+                                            <td>@context.Linea_Num</td>
+                                            <td>@context.Ubi_Actual</td>
+                                            <td>@context.Ubi_Sugerida</td>
+                                            <td>@context.Producto</td>
+                                            <td>@context.Lote_ND</td>
+                                            <td>@context.Lote_Prov</td>
+                                            <td>@context.Cantidad</td>
+                                            <td>@context.Usuario_ID</td>
+                                            <td>@context.Estado</td>
+                                            <td>@context.Fecha_Creacion</td>
+                                        </MatTableRow>
+                                    </MatTable>
+                                </div>
+                            }*@
+                    </div>
+                </MudItem>
+            </MudGrid>
+        }
+    </MatDialogContent>
+    <MatDialogActions>
+        @if (PutAwaitListList.Count <= 0)
+        {
+            <MatButton OnClick="@(async () => await GeneraPutAwaitOnClick())">Generar Lista</MatButton>
+            <MatButton OnClick="@CloseDialog">Cancelar</MatButton>
+        }
+        else
+        {
+            <MatButton OnClick="@CloseDialog">Cerrar</MatButton>
+        }
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenGenerico">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Errores</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @strMsg
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogGenerico">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<div class="d-flex">
+    <MudTextField Label="Lot Serial" T="string" @bind-Value="Lote_Prov" Variant="Variant.Outlined" TextChanged="ConsultaUbiSugeridaOnClick" Margin="Margin.Dense"></MudTextField>
+    <MudTextField Label="Ubicacion Destino" T="string" @bind-Value="Ubi_Destino" Variant="Variant.Outlined" TextChanged="CambiaCajaXCaja" Margin="Margin.Dense"></MudTextField>
+    <MudTextField Label="Ubicacion Sugerida" T="string" @bind-Value="Ubi_Sugerida" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled=true></MudTextField>
+</div>
+
+<div class="d-flex">
+    <MudTextField Label="Producto" T="string" @bind-Value="producto" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled=true></MudTextField>
+    <MudTextField Label="Sup Lot" T="string" @bind-Value="Lote_ND" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled=true></MudTextField>
+    <MudTextField Label="Ubicacion Actual" T="string" @bind-Value="Ubi_Actual" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled=true></MudTextField>
+    <MudTextField Label="Cantidad" T="string" @bind-Value="Cantidad" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled=true></MudTextField>
+</div>
+
+@code {
+
+}

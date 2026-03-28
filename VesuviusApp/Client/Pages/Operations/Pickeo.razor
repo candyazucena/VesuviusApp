@@ -1,0 +1,488 @@
+﻿@page "/Operation/Pickeo"
+
+
+@*Dialogos de Valida PL.*@
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenPL">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Líneas de PL</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        <MudGrid>
+            <MudItem xs="12" sm="12" md="12">
+                <div>
+                    @if (IsLoading)
+                    {
+                        <div>
+                            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                        </div>
+                    }
+                    else
+                    {
+                        <div>
+                            Favor de indicar una PickList
+                        </div>
+                    }
+                </div>
+            </MudItem>
+        </MudGrid>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogPL">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenProd">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Ubicaciones</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        <MudGrid>
+            <MudItem xs="12" sm="12" md="12">
+                <div>
+                    @if (IsLoading)
+                    {
+                        <div>
+                            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                        </div>
+                    }
+                    else
+                    {
+                        <div>
+                            Favor de indicar un Producto
+                        </div>
+                    }
+                </div>
+            </MudItem>
+        </MudGrid>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogProd">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenUbi">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Ubicación</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Favor de indicar una Ubicacion Original
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogUbi">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenLinea">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Linea</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Favor de indicar la Linea a surtir.
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogLinea">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenLotNDOrig">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Lote Original</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Favor de indicar el Lote Original.
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogLotNDOrig">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenLotProvOrig">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Lote Proveedor Original</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Favor de indicar el Lote del Proveedor.
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogLotProvOrig">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenCantOrig">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Cantidad Original</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Favor de indicar la Cantidad Original y No acepta valores Negativos.
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogCantOrig">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenCantReal">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Cantidad Real</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Favor de indicar la Cantidad Real.
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogCantReal">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenStage">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Ubicacion Pickeo</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Favor de indicar la Ubicacion de Pickeo.
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogStage">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenLotProvReal">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Lote Proveedor Real</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Favor de indicar el Lote de Proveedor Real.
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogLotProvReal">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+@* Dialogos  *@
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenValMsg">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Tarima Partida</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @*@arrMsg[0].ToString()*@
+        @Msg.ToString()
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@AceptarDialogValMsg">Si</MatButton>
+        <MatButton OnClick="@CloseDialogValMsg">No</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenValMsg1">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Cantidad superada</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @*@arrMsg[1].Trim()*@
+        @Msg.ToString()
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@OpenDialogValMsg1">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenValMsg_2">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Cantidad superada</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @nErrorMsg.ToString().Trim()
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogValMsg_2">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenValMsg2">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Errores</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @nErrorMsg.ToString().Trim()
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogValMsg2">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenValCantReal">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Errores</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Esta operación agregará  + @InsertaCajasPickeo.CantReal +  pzas a la Linea de PL, Total pzas agregadas  + @Convert.ToString(nSum) + . Desea Continuar?
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@AceptaDialogValCantReal">Aceptar</MatButton>
+        <MatButton OnClick="@CloseDialogValCantReal">Cancelar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenInsCajaPL">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Pick List</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @nErrorMsg
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogInsCajaPL">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+
+@*Dialogos de Inserta Pallet.*@
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenPallet">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Pick List</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @nErrorMsg
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogPallet">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenPallet1">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Pick List</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @nErrorMsg
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@AceptaDialogPallet1">Aceptar</MatButton>
+        <MatButton OnClick="@CloseDialogPallet1">Cancelar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+@*Dialogos de Cierra PL.*@
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenCierraPL">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Cierra Pick List</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        @nErrorMsg
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@AceptaDialogCierraPL">Aceptar</MatButton>
+        <MatButton OnClick="@CloseDialogCierraPL">Cancelar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+
+@*Dialogo de Buscar PL*@
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenDetPL">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Detalle PL</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        <MudGrid>
+            <MudItem xs="12" sm="12" md="12">
+                <div>
+                    @if (IsLoading)
+                    {
+                        <div>
+                            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                        </div>
+                    }
+                    else
+                    {
+                        <div>
+                            <MatTable Items="DetPLList" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="SelectionChangedEvent" UseSortHeaderRow="true">
+                                @*<MatTable Items="DetPLList" class="mat-elevation-z5" AllowSelection="true" UseSortHeaderRow="true">*@
+                                <MatTableHeader>
+                                    <MatSortHeaderRow SortChanged="@SortDataDetPL">
+                                        @*<MatSortHeaderRow>*@
+                                        <MatSortHeader SortId="PL_Line_Num">Línea</MatSortHeader>
+                                        <MatSortHeader SortId="Producto">Producto</MatSortHeader>
+                                        <MatSortHeader>Ubicacion</MatSortHeader>
+                                        <MatSortHeader>Cantidad de la Orden</MatSortHeader>
+                                        <MatSortHeader>Cantidad Pickeada</MatSortHeader>
+                                        <MatSortHeader>Sup Lot</MatSortHeader>
+                                        <MatSortHeader>Lot Serial</MatSortHeader>
+                                        <MatSortHeader>Tarimas</MatSortHeader>
+                                        <MatSortHeader>Estado</MatSortHeader>
+                                        <MatSortHeader>Ubicacion Real</MatSortHeader>
+                                    </MatSortHeaderRow>
+                                </MatTableHeader>
+                                <MatTableRow>
+                                    <td>@context.PL_Linea_Num</td>
+                                    <td>@context.Producto</td>
+                                    <td>@context.Ubi</td>
+                                    <td>@context.Qty_Orden</td>
+                                    <td>@context.Qty_Pickeada</td>
+                                    <td>@context.Lote1</td>
+                                    <td>@context.Lote2</td>
+                                    <td>@context.Cajas</td>
+                                    <td>@context.Estado</td>
+                                    <td>@context.Ubi_Real</td>
+                                </MatTableRow>
+                            </MatTable>
+                        </div>
+                    }
+                </div>
+            </MudItem>
+        </MudGrid>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogDetPL">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+@*Dialogo de Buscar Ubicacion Destino*@
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogUbi2">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Producto Vacío</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        Selecciona un Producto.
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogUbi2">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenUbiStage">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">Detalle PL</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        <MudGrid>
+            <MudItem xs="12" sm="12" md="12">
+                <div>
+                    @if (IsLoading)
+                    {
+                        <div>
+                            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                        </div>
+                    }
+                    else
+                    {
+                        <div>
+
+                            @*<MatTable Items="CompUbicacionList" class="mat-elevation-z5" AllowSelection="true" UseSortHeaderRow="true">*@
+                            <MatTable Items="CompUbicacionList" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="SelectionUbiStage" UseSortHeaderRow="true">
+                                <MatTableHeader>
+                                    <MatSortHeaderRow SortChanged="@SortDataUbiStage">
+                                        <MatSortHeader SortId="Ubi">Ubicacion</MatSortHeader>
+                                        <MatSortHeader SortId="Tipo_Ubi">Tipo Ubicacion</MatSortHeader>
+                                        <MatSortHeader>Zona</MatSortHeader>
+                                        <MatSortHeader>Vacio</MatSortHeader>
+                                        <MatSortHeader>Para_Conteo_Ciclico</MatSortHeader>
+                                        <MatSortHeader>Almacen</MatSortHeader>
+                                        <MatSortHeader>Localidad</MatSortHeader>
+                                        <MatSortHeader>Reservado</MatSortHeader>
+                                        <MatSortHeader>Alto</MatSortHeader>
+                                        <MatSortHeader>Largo</MatSortHeader>
+                                        <MatSortHeader>Ancho</MatSortHeader>
+                                        <MatSortHeader>Permite_Negativos</MatSortHeader>
+                                        <MatSortHeader>Descripcion</MatSortHeader>
+                                        <MatSortHeader>Ultimo_Conteo</MatSortHeader>
+                                        <MatSortHeader>Fecha_Creacion</MatSortHeader>
+                                        <MatSortHeader>Fecha_Modificacion</MatSortHeader>
+                                        <MatSortHeader>Laterales_Libres</MatSortHeader>
+                                        <MatSortHeader>CustomerNumber</MatSortHeader>
+                                        <MatSortHeader>Producto</MatSortHeader>
+                                        <MatSortHeader>Tipo</MatSortHeader>
+                                    </MatSortHeaderRow>
+                                </MatTableHeader>
+                                <MatTableRow>
+                                    <td>@context.Ubi</td>
+                                    <td>@context.Tipo_Ubi</td>
+                                    <td>@context.Zona</td>
+                                    <td>@context.Vacio</td>
+                                    <td>@context.Para_S_Contado</td>
+                                    <td>@context.Almacen</td>
+                                    <td>@context.Localidad</td>
+                                    <td>@context.Reservado</td>
+                                    <td>@context.Alto</td>
+                                    <td>@context.Largo</td>
+                                    <td>@context.Ancho</td>
+                                    <td>@context.Permite_Negativos</td>
+                                    <td>@context.Descripcion</td>
+                                    <td>@context.Ultimo_Conteo</td>
+                                    <td>@context.Fecha_Creacion</td>
+                                    <td>@context.Fecha_Modificacion</td>
+                                    <td>@context.Laterales_Libres</td>
+                                    <td>@context.CustomerNumber</td>
+                                    <td>@context.Producto</td>
+                                    <td>@context.Tipo</td>
+                                </MatTableRow>
+                            </MatTable>
+                        </div>
+                    }
+                </div>
+            </MudItem>
+        </MudGrid>
+    </MatDialogContent>
+    <MatDialogActions>
+        <MatButton OnClick="@CloseDialogUbiStage">Aceptar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenPLReversa">
+    <MatDialogTitle Style="background-color: #0288d1; color:white">PutAwait PL</MatDialogTitle>
+    <MatDialogContent Class="py-4 text-center">
+        <MudGrid>
+            <MudItem xs="12" sm="12" md="12">
+                <div>
+                    @if (IsLoading)
+                    {
+                        <div>
+                            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                        </div>
+                    }
+                    else
+                    {
+                <div>
+                    @*<MatTable Items="InvProdCajas" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="@SelectionReversa" UseSortHeaderRow="true">*@
+                    <MatTable Items="InvProdCajas" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="@(async (object row) => await SelectionReversa(row))" UseSortHeaderRow="true">
+                        <MatTableHeader>
+                            <MatSortHeaderRow SortChanged="@SortDataReversa">
+                                <MatSortHeader>Num Linea</MatSortHeader>
+                                <MatSortHeader SortId="Producto">Producto</MatSortHeader>
+                                <MatSortHeader>Cantidad</MatSortHeader>
+                                <MatSortHeader SortId="Lote_Prov">Lot Serial</MatSortHeader>
+                            </MatSortHeaderRow>
+                        </MatTableHeader>
+                        <MatTableRow>
+                            <td>@context.Linea_Num</td>
+                            <td>@context.Producto</td>
+                            <td>@context.Cantidad</td>
+                            <td>@context.Lote_Prov</td>
+                        </MatTableRow>
+                    </MatTable>
+                </div>
+                    }
+                </div>
+            </MudItem>
+        </MudGrid>
+    </MatDialogContent>
+    <MatDialogActions>        
+        <MatButton OnClick="@CloseDialogPLReversa">Cancelar</MatButton>
+    </MatDialogActions>
+</MatDialog>
+
+<div class="d-flex">
+
+    <MatSelect Label="Elija una Pick List" Value="PL" ValueChanged="@(async (string PL) => await BuscarPL(PL))">
+        @foreach (var PLPend in PLPendList)
+        {
+            <MatOption TValue="string" Value="@PLPend.PL_Num">@PLPend.PL_Num</MatOption>
+        }
+    </MatSelect>
+
+    @if (IsLoading)
+    {
+        <div>
+            <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+            <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+        </div>
+    }
+</div>
+
+
+<div class="d-flex">
+    <MudTextField Label="Lot Serial Origen" T="string" @bind-Value="InsertaCajasPickeo.LoteProv" Variant="Variant.Outlined" Disabled="true" Margin="Margin.Dense"></MudTextField>
+    <MudTextField Label="Lot Serial" T="string" @bind-Value="InsertaCajasPickeo.LotePReal" Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>
+</div>
+
+<div class="d-flex">
+    <MudTextField Label="Original" T="int" @bind-Value="Cantidad" Variant="Variant.Outlined" Disabled="true" Margin="Margin.Dense"></MudTextField>
+    <MudTextField Label="Cantidad" T="int" @bind-Value="InsertaCajasPickeo.CantReal" Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>
+</div>
+
+<div class="d-flex">
+    <MudTextField Label="Numero producto" T="string" @bind-Value="InsertaCajasPickeo.Producto" TextChanged="CargaProductoDesc" Variant="Variant.Outlined" Disabled="true" Margin="Margin.Dense"></MudTextField>
+    <MudTextField Label="Descripcion" T="string" @bind-Value="descripcion" Variant="Variant.Outlined" Disabled="true" Margin="Margin.Dense"></MudTextField>
+</div>
+
+<div class="d-flex">
+    <MudTextField Label="Linea" T="string" @bind-Value="InsertaCajasPickeo.Linea" Variant="Variant.Outlined" Disabled="true" Margin="Margin.Dense"></MudTextField>   
+</div>
+
+<MudText Typo="Typo.body2" Align="Align.Center"><b>Ubicacion</b></MudText>
+<div class="d-flex">
+    <MudTextField Label="Original" T="string" @bind-Value="InsertaCajasPickeo.UbiOrig" Variant="Variant.Outlined" Disabled="true" Margin="Margin.Dense"></MudTextField>
+</div>
+
+<div class="d-flex">
+    <MudTextField Label="Destino" T="string" @bind-Value="InsertaCajasPickeo.Stage" Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>
+    <MatButton OnClick="@(async () => await BuscarUbicacion())" Outlined="true" Disabled="@(!showView)">Ubicacion Destino</MatButton>
+</div>
+
+<MatButton OnClick="@AceptarPickeo" Outlined="true" Disabled="@(!showView)">Aceptar</MatButton>
+
+@code{
+    public bool IsLoading { get; set; }
+}

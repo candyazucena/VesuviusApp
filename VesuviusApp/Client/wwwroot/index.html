@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>VesuviusApp</title>
+    <!--Custom base path-->
+    <!--https://docs.microsoft.com/en-us/aspnet/core/blazor/host-and-deploy/?view=aspnetcore-5.0&tabs=visual-studio#app-base-path-->
+    <base href="/VesuviusApp/" />
+
+    <!--Favicon-->
+    <!--https://realfavicongenerator.net/-->
+    <link rel="manifest" href="icon/manifest.json" />
+    <link rel="apple-touch-icon" sizes="512x512" href="icon/Vesuvius-logo512x512.jpeg">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon/Vesuvius-logo32x32.jpeg">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon/Vesuvius-logo32x32.jpeg">
+    <link rel="manifest" href="icon/site.webmanifest">
+    <link rel="mask-icon" href="icon/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="icon/Vesuvius-logo.ico">
+    <meta name="msapplication-TileColor" content="#2b5797">
+    <meta name="msapplication-config" content="icon/browserconfig.xml">
+    <meta name="theme-color" content="#ffffff">
+
+    <link href="css/bootstrap/bootstrap.min.css" rel="stylesheet" />
+    <!--User styles-->
+    <!--<link href="css/app.css" rel="stylesheet" />-->
+    <link href="css/pallete.css" rel="stylesheet" />
+
+    <!--Bryan 02/03/2021 Fluxor JS -->
+    <script src="_content/Fluxor.Blazor.Web/scripts/index.js"></script>
+
+    <!--MudBlazor-->
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" />
+    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
+    <!--Matblazor-->
+    <script src="_content/MatBlazor/dist/matBlazor.js"></script>
+    <link href="_content/MatBlazor/dist/matBlazor.css" rel="stylesheet" />
+    <!--StreamR test-->
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@3.1.6/dist/browser/signalr.min.js" crossorigin="anonymous"></script>
+    <script src="js/ascii.js"></script>
+    <script src="js/camera.js"></script>
+    <!--<script src="js/streamr.js"></script>-->
+    <!--Web Serial API test-->
+    <script src="js/webserialapi.js"></script>
+    <script src="js/Save.js"></script>
+    <!--Interop-->
+    <script src="js/interop.js"></script>
+    <!--Time for check inactivity-->
+    <script src="js/Inactivity.js"></script>
+
+    <!--<link href="_content/BlazorColorPicker/colorpicker.css" rel="stylesheet" />-->
+    <link href="css/colorpicker.css" rel="stylesheet" />
+    <script src="_content/BlazorColorPicker/colorpicker.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="loading-background loading-v1"></div>
+        <div class="loading-background loading-v2"></div>
+        <div class="loading-background loading-v3"></div>
+        <div class="loading-grid">
+            <div class="loading-container">
+                <img src="https://www.vesuvius.com/etc/designs/vesuvius/corporate/images/logo-corporate.svg" alt="Loading" title="Loading" style="max-height:100%;max-width:100%;" />
+                <br />
+            </div>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="" class="reload">Reload</a>
+        <a class="dismiss">🗙</a>
+    </div>
+    <!--Fix custom base path-->
+    <!--https://github.com/dotnet/aspnetcore/issues/6818#issuecomment-520395577-->
+    <script>
+        var path = window.location.pathname.split('/');
+        var baseTag = document.getElementsByTagName('base');
+        baseTag[0].setAttribute('href', '/' + path[1] + '/');
+    </script>
+    <!--<script src="_content/Microsoft.AspNetCore.Components.WebAssembly.Authentication/AuthenticationService.js"></script>-->
+    <script src="FocusId.js"></script>
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script>navigator.serviceWorker.register('service-worker.js');</script>
+</body>
+
+</html>

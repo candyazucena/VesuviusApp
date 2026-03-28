@@ -1,0 +1,89 @@
+﻿@page "/Sample/BlazorClientServerValidation"
+@*https://jonhilton.net/blazor-client-server-validation-with-fluentvalidation/*@
+
+@using Blazored.FluentValidation
+@using System.Net
+@inject HttpClient HttpClient
+
+<h3>Blazor client and sever validation sample</h3>
+@*<EditForm Model="LotOrder" OnValidSubmit="HandleValidSubmit">
+        <FluentValidationValidator />
+
+        <InputText @bind-Value="LotOrder.PartBoxType.Part.Number" />
+        <button type="submit">Register</button>
+
+        <ValidationSummary />
+    </EditForm>*@
+
+@*<EditForm Model="LotOrder" OnValidSubmit="OnValidSubmit">
+    <FluentValidationValidator />
+
+    <MudCard>
+        <MudCardContent>
+            <MudTextField Label="PartNumber"
+                          @bind-Value="LotOrder.PartBoxType.Part.Number"
+                          For="@(() => LotOrder.PartBoxType.Part.Number)" />
+            <MudTextField Label="BoxNumber"
+                          @bind-Value="LotOrder.PartBoxType.BoxType.Name" />
+            <MudTextField Label="LotNumber"
+                          @bind-Value="LotOrder.LotNumber" />
+        </MudCardContent>
+        <MudCardActions>
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Register</MudButton>
+        </MudCardActions>
+    </MudCard>*@
+
+
+    @*<MudExpansionPanels>
+        <MudExpansionPanel Text="Show Validation Summary">
+            @if (success)
+            {
+                <MudText Color="Color.Success">Success</MudText>
+            }
+            else
+            {
+                <MudText Color="@Color.Error">
+                    <ValidationSummary />
+                </MudText>
+            }
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+</EditForm>*@
+
+@*<MudForm>
+            <MudTextField @bind-Value="LotOrder.PartBoxType.Part.Number"
+                          Validation="@validationFunc"
+                          Immediate="true"
+                          Label="PartNumber" />
+    </MudForm>*@
+
+
+@code {
+    bool success;
+
+    //protected LotOrder LotOrder { get; set; } = new() { PartBoxType = new() { Part = new(), BoxType = new() } };
+
+    protected async Task HandleValidSubmit()
+    {
+        //var result = await HttpClient.PostAsJsonAsync("odata/LotOrder", LotOrder);
+        //if (result.StatusCode == HttpStatusCode.BadRequest)
+        //{
+        //    Console.WriteLine("oops, server-side validation failed");
+        //}
+    }
+
+    private void OnValidSubmit(EditContext context)
+    {
+        success = true;
+        StateHasChanged();
+    }
+
+    //    Func<string, IEnumerable<string>> validationFunc = new Func<string, IEnumerable<string>>(input =>
+    //{
+    //    var validator = new VesuviusApp.Client.Validators.ValidatePartNumber();
+    //    var result = validator.Validate(input);
+    //    if (result.IsValid)
+    //        return new string[0];
+    //    return result.Errors.Select(e => e.ErrorMessage);
+    //});
+}

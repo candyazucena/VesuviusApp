@@ -1,0 +1,182 @@
+﻿:root {
+    /* Haldex colors */
+    --haldex-blue-1: 206,63.4%,41.8%;
+    --haldex-blue-2: 212,100%,32.9%;
+    --haldex-blue-3: 204,100%,31.4%;
+    --haldex-light-blue-1: 209,57.7%,51.8%;
+    --haldex-light-blue-2: 209,57.7%,51.8%;
+    --haldex-light-blue-3: 214,57.1%,67.1%;
+    --haldex-light-blue-4: 205,47.5%,57.5%;
+    --haldex-light-blue-5: 209,36.4%,53.7%;
+    --haldex-green-1: 186,100%,22.9%;
+    --haldex-green-2: 184,100%,20.6%;
+    --haldex-green-3: 181,100%,19%;
+    --haldex-green-4: 179,33.3%,63.5%;
+    --haldex-grey-1: 210,30.8%,89.8%;
+    --haldex-grey-2: 345,3%,26.3%;
+    --haldex-grey-3: 300,3%,33.1%;
+    --haldex-grey-4: 105,3.6%,22%;
+    --haldex-grey-5: 210,2.5%,47.1%;
+    --haldex-grey-6: 248,11.1%,85.9%;
+    --haldex-black-1: 210,33.3%,9.4%;
+    --haldex-black-2: 150,2.9%,13.3%;
+}
+
+/* Haldex colors */
+.blue-1 {
+    background-color: hsla(var(--haldex-blue-1),1);
+    color: white;
+}
+
+.blue-2 {
+    background-color: hsla(var(--haldex-blue-2),1);
+    color: white;
+}
+
+.blue-3 {
+    background-color: hsla(var(--haldex-blue-3),1);
+    color: white;
+}
+
+.light-blue-1 {
+    background-color: hsla(var(--haldex-light-blue-1),1);
+    color: white;
+}
+
+.light-blue-2 {
+    background-color: hsla(var(--haldex-light-blue-2),1);
+    color: white;
+}
+
+.light-blue-3 {
+    background-color: hsla(var(--haldex-light-blue-3),1);
+    color: white;
+}
+
+.light-blue-4 {
+    background-color: hsla(var(--haldex-light-blue-4),1);
+    color: white;
+}
+
+.light-blue-5 {
+    background-color: hsla(var(--haldex-light-blue-5),1);
+    color: white;
+}
+
+.green-1 {
+    background-color: hsla(var(--haldex-green-1),1);
+    color: white;
+}
+
+.green-2 {
+    background-color: hsla(var(--haldex-green-2),1);
+    color: white;
+}
+
+.green-3 {
+    background-color: hsla(var(--haldex-green-3),1);
+    color: white;
+}
+
+.green-4 {
+    background-color: hsla(var(--haldex-green-4),1);
+    color: white;
+}
+
+.grey-1 {
+    background-color: hsla(var(--haldex-grey-1),1);
+}
+
+.grey-2 {
+    background-color: hsla(var(--haldex-grey-2),1);
+    color: white;
+}
+
+.grey-3 {
+    background-color: hsla(var(--haldex-grey-3),1);
+    color: white;
+}
+
+.grey-4 {
+    background-color: hsla(var(--haldex-grey-4),1);
+    color: white;
+}
+
+.grey-5 {
+    background-color: hsla(var(--haldex-grey-5),1);
+    color: white;
+}
+
+.grey-6 {
+    background-color: hsla(var(--haldex-grey-6),1);
+    color: white;
+}
+
+.black-1 {
+    background-color: hsla(var(--haldex-black-1),1);
+    color: white;
+}
+
+.black-2 {
+    background-color: hsla(var(--haldex-black-2),1);
+    color: white;
+}
+
+
+/* Loading page */
+/*https://codepen.io/chris22smith/pen/RZogMa*/
+.loading-background {
+    animation: slide 3s ease-in-out infinite alternate;
+    background-image: linear-gradient(-60deg, hsla(var(--haldex-light-blue-1),1) 50%, hsla(var(--haldex-green-1),1) 50%);
+    bottom: 0;
+    left: -50%;
+    opacity: .5;
+    position: fixed;
+    right: -50%;
+    top: 0;
+    z-index: -1;
+}
+
+.loading-v1 {
+    animation-duration: 3s;
+}
+
+.loading-v2 {
+    animation-direction: alternate-reverse;
+    animation-duration: 4s;
+}
+
+.loading-v3 {
+    animation-duration: 5s;
+    background-image: linear-gradient(-60deg, hsla(var(--haldex-blue-1),1) 50%, hsla(var(--haldex-green-4),1) 50%);}
+
+.loading-grid {
+    display: grid;
+    place-items: center;
+    width: 100vw;
+    height: 100vh;
+}
+
+.loading-container {
+    background-color: rgba(255,255,255,.8);
+    border-radius: .25em;
+    box-shadow: 0 0 .25em rgba(0,0,0,.25);
+    box-sizing: border-box;
+    text-align: center;
+    max-width: 100%;
+    max-height: 100%;
+    padding: 10vmin;
+}
+
+@keyframes slide {
+    0% {
+        transform: translateX(-25%);
+    }
+
+    100% {
+        transform: translateX(25%);
+    }
+}
+.fondo {
+    background-image: linear-gradient(hsla(var(--haldex-light-blue-2),1), hsla(var(--haldex-light-blue-1),1));
+}

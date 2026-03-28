@@ -1,0 +1,127 @@
+﻿@page "/Admin/Roles"
+
+<h3>RolesAdmin</h3>
+<MatThemeProvider Theme="@theme">
+<div>
+    <MatButton OnClick="@OpenDialog" Outlined="true">New</MatButton>
+    <MatButton OnClick="@OpenMod" Outlined="true">Modify</MatButton>
+    <!--<MatButton OnClick="@OpenRem" Outlined="true">Remove</MatButton>-->
+</div>
+<br />
+<MatDialog @bind-IsOpen="@dialogOpen">
+        <MatDialogTitle Style="background-color: #0288d1">Create New Rol</MatDialogTitle>
+        <MatDialogContent>
+            <p>
+                <MatStringField @bind-Value="rol.RoleName" Label="Name Rol" Required="true" Dense="true"></MatStringField>
+            </p>
+            @* Para ontener datos de otra tabla *@
+        <p>
+            <MatStringField @bind-Value="rol.RoleDescription" Label="Description" Required="true" Dense="true"></MatStringField>
+        </p>
+        <p>
+             @if(screens != null && screens.Count > 0)
+            {
+                <MudSelect T="Screen" Label="Pantallas" HelperText="Elija Pantallas" @bind-SelectedValues="@SelectedScreens" MultiSelection="true" Dense="true" OffsetX="true" FullWidth="true" ToStringFunc="((screens)=> screens.ScreenName)" MaxHeight="300">
+                  @foreach(var screen in screens)
+                  {
+                      <MudSelectItem T="Screen" Value="@screen">@screen?.ScreenName</MudSelectItem>
+                  }  
+                </MudSelect>
+            }
+            </p>
+        <p>
+            <MudItem xs="12" md="6">
+        <MudText Typo="Typo.body2">Pantallas Seleccionadas:@(string.Join(", ", SelectedScreens.Select(x=>$"\"{x.ScreenName}\"")))</MudText>
+            </MudItem>
+        </p>
+            <div>@Message</div>
+        </MatDialogContent>
+        <MatDialogActions>
+            <MatButton OnClick="@CloseDialog">Cancel</MatButton>
+            <MatButton OnClick="AddRol">Create</MatButton>
+        </MatDialogActions>
+</MatDialog>
+<MatDialog @bind-IsOpen="@dialogMod">
+        <MatDialogTitle Style="background-color: #0288d1">Modify Rol</MatDialogTitle>
+        <MatDialogContent>
+            <p>
+                <MatStringField @bind-Value="rol.RoleName" Label="Name Rol" Required="true" Dense="true"></MatStringField>
+            </p>
+            @* Para ontener datos de otra tabla *@
+        <p>
+            <MatStringField @bind-Value="rol.RoleDescription" Label="Description" Required="true" Dense="true"></MatStringField>
+        </p>
+        <p>
+                    @if(screens != null && screens.Count > 0)
+            {
+                <MudSelect T="Screen" Label="Pantallas" HelperText="Elija Pantallas" @bind-SelectedValues="@SelectedScreens" MultiSelection="true" Dense="true" OffsetX="true" FullWidth="true" ToStringFunc="((screens)=> screens.ScreenName)" Variant="Variant.Filled">
+                  @foreach(var screen in screens)
+                  {
+                      <MudSelectItem T="Screen" Value="@screen">@screen?.ScreenName</MudSelectItem>
+                  }  
+                </MudSelect>
+            }
+        </p>
+        <p>
+            <MudItem xs="12" md="6">
+                <MudText Typo="Typo.body2">Pantallas Seleccionadas:@(string.Join(", ", SelectedScreens.Select(x=>$"\"{x.ScreenName}\"")))</MudText>
+            </MudItem>
+        </p>
+            <div>@Message</div>
+        </MatDialogContent>
+        <MatDialogActions>
+            <MatButton OnClick="@CloseMod">Cancel</MatButton>
+            <MatButton OnClick="ModifyRol">Save</MatButton>
+        </MatDialogActions>
+</MatDialog>
+<MatDialog @bind-IsOpen="@dialogRem">
+        <MatDialogTitle Style="background-color: #0288d1">Remove Rol</MatDialogTitle>
+        <MatDialogContent>
+            <p>
+                <MatStringField @bind-Value="rol.RoleName" Label="Name Rol" Required="true" Dense="true" Disabled="true"></MatStringField>
+            </p>
+            @* Para ontener datos de otra tabla *@
+        <p>
+            <MatStringField @bind-Value="rol.RoleDescription" Label="Description" Required="true" Dense="true" Disabled="true"></MatStringField>
+        </p>
+            @*<p>
+            Selected value: @box.BoxType.Id
+            Selected value: @box.BoxTypeId
+            </p>*@
+            <div>@Message</div>
+        </MatDialogContent>
+        <MatDialogActions>
+            <MatButton OnClick="@CloseRem">Cancel</MatButton>
+            <MatButton OnClick="RemoveRol">Save</MatButton>
+        </MatDialogActions>
+</MatDialog>
+</MatThemeProvider>
+<MatThemeProvider Theme="@theme">
+<MatTable Items="roles" class="mat-elevation-z5" AllowSelection="true" UseSortHeaderRow="true"  FilterByColumnName="RoleName" SelectionChanged="SelectRol" DebounceMilliseconds="150">
+    <MatTableHeader>
+        <MatSortHeaderRow SortChanged="SortData">
+            <MatSortHeader SortId="Name"><span style="width:200px">Name</span></MatSortHeader>
+            <MatSortHeader SortId="Created Date"><span style="width:200px">Description</span></MatSortHeader>
+            <MatSortHeader SortId="Last">Creation Date</MatSortHeader>
+            <MatSortHeader>Last Changed</MatSortHeader>
+            <MatSortHeader>User</MatSortHeader>
+            <MatSortHeader>Pantallas</MatSortHeader>
+            @*<MatFAB Icon="@MatIconNames.Refresh" OnClick="@(async () => await LoadData())" Style="background-color:royalblue"></MatFAB>*@
+        </MatSortHeaderRow>
+    </MatTableHeader>
+    <MatTableRow>
+        <td>@context.RoleName</td>
+        <td>@context.RoleDescription</td>
+        <td>@context.CreationDate.ToString("MM/dd/yyyy HH:mm:ss")</td>
+        <td>@context.LastChanged.ToString("MM/dd/yyyy HH:mm:ss")</td>
+        @*<td>@context.LastModifiedByUser.UserName</td>*@
+        <td>
+@*                @foreach (var item in context.screenRoles)
+                    {
+                        @string.Join(",",item.Screen?.ScreenName)
+                    }*@
+                    @string.Join(",",@context.screenRoles.Select(x=>x.Screen?.ScreenName))
+        </td>
+    </MatTableRow>
+</MatTable>
+</MatThemeProvider>

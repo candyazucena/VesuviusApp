@@ -1,0 +1,168 @@
+﻿@page "/Operation/Embarques"
+@using VesuviusApp.Client.Clases;
+@using VesuviusApp.Shared.Models;
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+@using System.Data.SqlClient
+@using System.Data
+@using System.Web
+
+<div class="d-flex">
+
+    @*<MudField>Numero de Embarque</MudField>*@
+    @*<MudTextField Label="Numero de Embarque" T="string" Value="Emb" Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>*@
+
+    <MatSelect Label="Elija un Embarque" Value="Emb" ValueChanged="@(async (string Emb) => await EmbarqueXCerrar(Emb))">
+        @foreach (var EmbPend in NumEmbarqueList)
+        {
+            <MatOption TValue="string" Value="@EmbPend.NUM_EMBARQUE">@EmbPend.NUM_EMBARQUE</MatOption>           
+        }        
+    </MatSelect>
+    
+    <MudGrid>
+        <MudItem xs="12" sm="12" md="12">                        
+                <div class="d-flex">
+                <MudTextField Label="Numero Embarque" T="string" @bind-Value="CajaEmb" Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>
+                </div>
+        </MudItem>
+    </MudGrid>
+</div>
+
+<div class="d-flex">
+
+    <MatSelect Label="Elija una Pick List" Value="PL" ValueChanged="@(async (string PL) => await ReversaPutAwait(PL))">
+        @foreach (var PLPend in PLPendList)
+        {
+            <MatOption TValue="string" Value="@PLPend.PL_Num">@PLPend.PL_Num</MatOption>
+        }
+    </MatSelect>
+
+    <MudGrid>
+        <MudItem xs="12" sm="12" md="12">
+            <div class="d-flex">
+                <MudTextField Label="Numero PL" T="string" @bind-Value="PL1" Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>
+            </div>
+        </MudItem>
+    </MudGrid>
+</div>
+
+<div class="d-flex">
+    <MatSelect Label="Elija un Transportista" Value="Trans" ValueChanged="@(async (string Trans) => await Almacena(Trans))">
+        @foreach (var PLPend1 in TransportesList)
+        {
+            <MatOption TValue="string" Value="@PLPend1.IDTransporte">@PLPend1.IDTransporte</MatOption>
+        }
+    </MatSelect>
+
+    <MudGrid>
+        <MudItem xs="12" sm="12" md="12">
+            <div class="d-flex">
+                <MudTextField Label="Numero Transportista" T="string" @bind-Value="Trans1" Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>
+            </div>
+        </MudItem>
+    </MudGrid>
+</div>
+
+<br> Lista de Pallets para Embarcar 
+@*<MatTable Items="InvProdCajas" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="@SelectionReversa" UseSortHeaderRow="true">*@
+    <MatTable Items="InvProdCajas" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="@(async (object row) => await SelectionReversa(row))" UseSortHeaderRow="true">
+        <MatTableHeader>
+            <MatSortHeaderRow SortChanged="@SortDataReversa">
+                <MatSortHeader>Num Linea</MatSortHeader>
+                <MatSortHeader SortId="Producto">Producto</MatSortHeader>
+                <MatSortHeader>Cantidad</MatSortHeader>
+                <MatSortHeader SortId="Lote_Prov">Lot Serial</MatSortHeader>
+            </MatSortHeaderRow>
+        </MatTableHeader>
+        <MatTableRow>
+            <td>@context.Linea_Num</td>
+            <td>@context.Producto</td>
+            <td>@context.Cantidad</td>
+            <td>@context.Lote_Prov</td>
+        </MatTableRow>
+    </MatTable>
+
+    <MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenPL">
+        <MatDialogTitle Style="background-color: #0288d1; color:white">Datos Incompletos</MatDialogTitle>
+        <MatDialogContent Class="py-4 text-center">
+            <MudGrid>
+                <MudItem xs="12" sm="12" md="12">
+                    <div>
+                        @if (IsLoading)
+                        {
+                            <div>
+                                <MudProgressCircular Color="MudBlazor.Color.Default" Indeterminate="true" Size="Size.Medium" />
+                                <MudText Typo="Typo.subtitle1" Class="mt-4">Cargando...</MudText>
+                            </div>
+                        }
+                        else
+                        {
+                            <div>
+                                @nErrorMsg
+                            </div>
+                        }
+                    </div>
+                </MudItem>
+            </MudGrid>
+        </MatDialogContent>
+        <MatDialogActions>
+            <MatButton OnClick="@CloseDialogPL">Aceptar</MatButton>
+        </MatDialogActions>
+    </MatDialog>
+
+<br> Lista de Pallets ya Embarcados
+    @*<MatTable Items="LlaveList" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="@SelectionNoEmbarcar" UseSortHeaderRow="true">*@
+<MatTable Items="LlaveList" class="mat-elevation-z5" AllowSelection="true" SelectionChanged="@(async (object row) => await SelectionNoEmbarcar(row))" UseSortHeaderRow="true">
+    <MatTableHeader>
+        <MatSortHeaderRow SortChanged="@SortDataNoEmbarcar">
+            <MatSortHeader>Num Linea</MatSortHeader>
+            <MatSortHeader SortId="Producto">Producto</MatSortHeader>
+            <MatSortHeader>Cantidad</MatSortHeader>
+            <MatSortHeader SortId="Lote_Prov">Lot Serial</MatSortHeader>
+        </MatSortHeaderRow>
+    </MatTableHeader>
+    <MatTableRow>
+        <td>@context.Linea_Num</td>
+        <td>@context.Producto</td>
+        <td>@context.Cantidad</td>
+        <td>@context.Lote_Prov</td>
+    </MatTableRow>
+</MatTable>
+
+    <MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenPallet1">
+        <MatDialogTitle Style="background-color: #0288d1; color:white">Embarques</MatDialogTitle>
+        <MatDialogContent Class="py-4 text-center">
+            @nErrorMsg
+        </MatDialogContent>
+        <MatDialogActions>
+            <MatButton OnClick="@AceptaDialogPallet1">Aceptar</MatButton>
+            <MatButton OnClick="@CloseDialogPallet1">Cancelar</MatButton>
+        </MatDialogActions>
+    </MatDialog>
+
+    <MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenPallet">
+        <MatDialogTitle Style="background-color: #0288d1; color:white">Embarques</MatDialogTitle>
+        <MatDialogContent Class="py-4 text-center">
+            @nErrorMsg
+        </MatDialogContent>
+        <MatDialogActions>
+            <MatButton OnClick="@CloseDialogPallet">Aceptar</MatButton>
+        </MatDialogActions>
+    </MatDialog>
+
+    <MatDialog CanBeClosed="false" @bind-IsOpen="@dialogIsOpenPallet2">
+        <MatDialogTitle Style="background-color: #0288d1; color:white">Embarques</MatDialogTitle>
+        <MatDialogContent Class="py-4 text-center">
+            @nErrorMsg
+        </MatDialogContent>
+        <MatDialogActions>
+            <MatButton OnClick="@CreaReversaPL">Si</MatButton>
+            <MatButton OnClick="@CloseDialogPallet2">No</MatButton>
+        </MatDialogActions>
+    </MatDialog>
+
+    <MatButton OnClick="@(async () => await @ConfirmaEmbarque(PL1))" Outlined="true" Disabled="@(!showView)">Confirma Embarque</MatButton>
+
+    @code{
+        bool Disabled { get; set; }
+    }
